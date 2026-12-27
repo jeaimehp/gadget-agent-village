@@ -29,8 +29,8 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  var GUEST = { opencode: [9, 'OpenCode'], codex: [10, 'Codex'], muse: [11, 'Muse Code'], agy: [12, 'Antigravity'], museapp: [17, 'Muse, from the cloud'] };
-  function helperRow(n, w) { return GUEST[w] ? GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [10, 'Codex'], muse: [11, 'Muse Code'], agy: [12, 'Antigravity'], museapp: [17, 'Muse, from the cloud'], qwen: [18, 'OpenCode with Qwen', 19] };
+  function helperRow(n, w) { return GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
   function route(c, x, y) {
@@ -62,10 +62,10 @@
       if (!c) {
         s = HUT[hutFor(a.p || a.id)];
         c = chars[a.id] = { id: a.id, x: s[0], y: s[1], path: [], born: now, moved: 0, dir: 1 };
-        c.row = a.k == 'duet' ? 8 : a.k == 'helper' ? helperRow(a.n, a.w) : GUEST[a.w] ? GUEST[a.w][0] : hutFor(a.id) % 4;
         if (a.p && chars[a.p]) { c.x = chars[a.p].x; c.y = lane(chars[a.p].y); }
       }
       c.i = a.i; if (a.pic && !c.pic && C.urls) { c.pic = new Image(); c.pic.src = C.urls[which % C.urls.length] + '/icon?k=' + C.key + '&id=' + a.id; }
+      if (c.row === undefined || c.w != a.w) c.row = a.k == 'duet' ? 8 : a.k == 'helper' ? helperRow(a.n, a.w) : GUEST[a.w] ? GUEST[a.w][0] : hutFor(a.id) % 4;   // it can change clothes with its model
       c.p = a.p; c.w = a.w; c.k = a.k; c.n = a.n; if (c.s != a.s) c.changed = now; c.s = a.s; c.a = a.a; c.t = a.t; c.at = now;
     }
     if (!codes) { seen.home = 1; if (!chars.home) chars.home = { id: 'home', x: 80, y: 138, path: [], row: 0, dir: 1, k: 'home' }; c = chars.home; c.s = 'idle'; c.n = 'Nobody working'; c.a = 'rest'; c.t = 0; c.at = now; }
@@ -159,7 +159,7 @@
   }
   function drawRoom(now) {
     var d = room.d, i, k = chars[room.id]; $('world').style.display = 'none'; g.fillStyle = '#2b1f26'; g.fillRect(0, 0, 320, 440); g.drawImage(roomArt, 0, 140); if (!d) return text(g, 'Knocking...', 160, 300, 1, 1);
-    person(k ? k.row : GUEST[d.w] ? GUEST[d.w][0] : 8, d, SPOT[0], now); for (i = 0; i < d['in'].length; i++) person(d['in'][i].duet ? 8 : helperRow(d['in'][i].n, d.w), d['in'][i], SPOT[i + 1], now);
+    person(k ? k.row : GUEST[d.w] ? GUEST[d.w][0] : 8, d, SPOT[0], now); for (i = 0; i < d['in'].length; i++) person(d['in'][i].duet ? 8 : helperRow(d['in'][i].n, k ? k.w : d.w), d['in'][i], SPOT[i + 1], now);
     if (now - room.at > 90000) leave();
   }
   function tapRoom(p) {
@@ -218,22 +218,29 @@
     if (a && hidden[a.id]) a = null;
     if (a && ask && a.id == ask.id) return;
     if (!a && !ask) return;
-    ask = a; armed = 0; note = ''; if (ask) ask.at = now; panel();
+    ask = a; armed = 0; note = ''; if (ask) { ask.at = now; ask.lines = lines(ask.text); ask.page = 0; ask.turned = now; } panel();
     if (ask) setTimeout(panel, 1300);
   }
+  // A long request comes in pages. OK only shows up on the last one, so all of it has been on the screen by then.
+  function lines(t) { var l = t.split('\n'), o = [], i, r; for (i = 0; i < l.length; i++) { r = l[i]; do { o.push(r.slice(0, 36)); r = r.slice(36); } while (r.length); } return o; }
+  function pages() { return Math.ceil(ask.lines.length / 28); }
+  function whole() { return ask.full ? pages() == 1 : ask.pages && ask.pages == pages(); }
+  function turn(n) { n += ask.page; if (n < 0 || n >= pages()) return; ask.page = n; ask.turned = +new Date(); armed = 0; note = ''; panel(); setTimeout(panel, 1300); }
   function button(c, x, color, label) { c.fillStyle = '#2b1f26'; c.fillRect(x, 412, 146, 60); c.fillStyle = color; c.fillRect(x + 4, 416, 138, 52); text(c, label, x + 73, 434, 1, 1); }
   function panel() {
-    var e = $('askp'), c = e.getContext('2d'), i, y = 74, l, r; e.style.display = ask ? 'block' : 'none'; if (!ask) return;
+    var e = $('askp'), c = e.getContext('2d'), i, l, n; e.style.display = ask ? 'block' : 'none'; if (!ask) return;
     c.fillStyle = '#e89018'; c.fillRect(0, 0, 320, 480); c.fillStyle = '#f8f8f8'; c.fillRect(5, 5, 310, 470);
     text(c, cut(ask.n, 16), 14, 14, 1, 0, -1); text(c, 'x', 292, 14, 1, 2, -1); text(c, 'wants to use ' + cut(ask.tool, 22), 14, 38, 0, 0, -1);
     c.fillStyle = '#b8d0f0'; c.fillRect(14, 54, 292, 2);
-    l = ask.text.split('\n');
-    for (i = 0; i < l.length; i++) { r = l[i]; do { text(c, r.slice(0, 36), 16, y - 10, 0, 0, -1); r = r.slice(36); y += 11; } while (r.length); }
+    l = ask.lines.slice(ask.page * 28, ask.page * 28 + 28); n = pages();
+    for (i = 0; i < l.length; i++) text(c, l[i], 16, 64 + i * 11, 0, 0, -1);
     if (note) text(c, note, 160, 396, 0, 2);
-    else if (!ask.full) text(c, 'Too long to show. OK it on your Mac.', 160, 396, 0, 2);
-    var on = +new Date() - ask.at > 1200 && !ask.sent;
+    else if (!whole()) text(c, 'Too long to show. OK it on your Mac.', 160, 396, 0, 2);
+    else if (n > 1) text(c, 'Page ' + (ask.page + 1) + ' of ' + n + (ask.page ? '. Tap here to go back' : ''), 160, 396, 0, 2);
+    var on = +new Date() - ask.at > 1200 && !ask.sent, ready = on && +new Date() - ask.turned > 1200;
     button(c, 10, on ? '#d04838' : '#b8b8c0', 'No');
-    if (ask.full) button(c, 164, !on ? '#b8b8c0' : armed ? '#e89018' : '#48a058', armed ? 'Sure?' : 'OK');
+    if (ask.page < n - 1) button(c, 164, on ? '#4870b8' : '#b8b8c0', 'More');
+    else if (whole()) button(c, 164, !ready ? '#b8b8c0' : armed ? '#e89018' : '#48a058', armed ? 'Sure?' : 'OK');
   }
   function answer(d) {
     var id = ask.id, x, over = false; ask.sent = 1; note = 'Sending...'; panel();
@@ -245,9 +252,11 @@
   }
   function tapAsk(p) {
     if (p.y < 40 && p.x > 270) { hidden[ask.id] = 1; ask = null; return panel(); }   // put it away, answer on the Mac
+    if (p.y >= 380 && p.y < 408 && !ask.sent) return turn(-1);
     if (p.y < 408 || ask.sent || +new Date() - ask.at < 1200) return;
     if (p.x < 160) return answer('deny');
-    if (!ask.full) return;
+    if (ask.page < pages() - 1) return turn(1);
+    if (!whole() || +new Date() - ask.turned < 1200) return;
     if (armed && +new Date() - armed > 300) return answer('allow');
     if (!armed) { armed = +new Date(); panel(); setTimeout(function () { if (ask && armed && +new Date() - armed > 3900 && !ask.sent) { armed = 0; panel(); } }, 4000); }
   }

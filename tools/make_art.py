@@ -76,6 +76,39 @@ def critter(frame, body=CLAY, scarf=None, hat=None, small=False, duet=False, gue
     im = outline(im)
     if guest == 'agy' and not asleep: ImageDraw.Draw(im).rectangle((x0+2, 17, x1-2, 17), fill=(43, 31, 38, 110))   # its shadow
     return im
+# Qwen, inside OpenCode: three blue bars around a pale triangle, like its logo. a is the head, b and c the body, w the gap.
+QWEN = ['...aaaa.......', '..aaaaaaaaaa..', '.aaaaaaaaaaaa.', '.aaaaaaaaaaaa.', '.aaaaaaaaaaaa.', '..wwwwwwwwwww.', 'bbbwwwwwwwcccc', 'bbbbwwwwwccccc', '.bbbbwwwcccccc', '.bbbbbwccccc..', '..bbbbwcccc...']
+QWEN_S = ['..aaa.....', '.aaaaaaaa.', 'aaaaaaaaaa', 'aaaaaaaaaa', '.wwwwwwww.', 'bbbwwwwccc', '.bbbwwccc.', '..bbwccc..']
+def qwen(frame, small=False):
+    im = Image.new('RGBA', (20, 20)); rows = QWEN_S if small else QWEN; w = len(rows[0]); x0 = (20 - w) // 2; x1 = x0 + w - 1; asleep = frame.startswith('sleep')
+    pal = {'a': (72, 104, 255, 255), 'b': (24, 56, 240, 255), 'c': (40, 72, 224, 255), 'w': (232, 238, 255, 255)}; WHITE = (255, 255, 255, 255)
+    head = 4 if small else 5
+    if asleep: rows = rows[:head + 1] + rows[head + 1:head + 2]                          # tucked in
+    y0 = 18 - len(rows) - (1 if frame == 'sleep1' else 0) if asleep else 15 - len(rows) - {'jump': 2, 'walk1': 1, 'walk2': 1, 'work2': 1}.get(frame, 0)
+    def r(ax, ay, bx, by, c):
+        for y in range(ay, by + 1):
+            for x in range(ax, bx + 1):
+                if 0 <= x < 20 and 0 <= y < 20: im.putpixel((x, y), c)
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch in pal: im.putpixel((x0 + i, y0 + j), shade(pal[ch], 1.18) if ch == 'a' and (j == 0 or rows[j-1][i] == '.') else pal[ch])
+    bot = y0 + len(rows) - 1; sh = y0 + head + 1                                         # shoulders
+    if not asleep:
+        up_ = {'walk1': (0,), 'walk2': (1,), 'jump': (0, 1)}.get(frame, ())
+        for i, (x, c) in enumerate(((x0 + 2, pal['b']), (x1 - 4 - (0 if small else 1), pal['c']))): r(x, bot + 1, x + 1, bot + 1 if i in up_ else 16, shade(c, .8))
+        la, ra = {'work1': (-3, 0), 'work2': (0, -3), 'wave1': (0, -6), 'wave2': (0, -4), 'jump': (-5, -5)}.get(frame, (0, 0))
+        r(x0 - 2, sh + la, x0 - 1, sh + la + 1, pal['b']); r(x1 + 1, sh + ra, x1 + 2, sh + ra + 1, pal['c'])
+        if la < -1: r(x0 - 1, sh + la + 1, x0 - 1, sh, pal['b'])
+        if ra < -1: r(x1 + 1, sh + ra + 1, x1 + 1, sh, pal['c'])
+    ey = y0 + (1 if small else 2)
+    for x in ((x0 + 2, x0 + 7) if small else (x0 + 3, x0 + 9)):
+        if asleep: r(x, ey + 1, x + 1, ey + 1, WHITE)
+        elif frame == 'dizzy': [im.putpixel((x - 1 + i, ey + j), WHITE) for i, j in ((0,0),(2,0),(1,1),(0,2),(2,2))]
+        elif frame == 'jump': r(x, ey, x + 1, ey, WHITE); r(x - 1, ey + 1, x - 1, ey + 1, WHITE); r(x + 2, ey + 1, x + 2, ey + 1, WHITE)
+        elif small: r(x, ey, x + 1, ey + 1, WHITE); r(x + (x < 10), ey + 1, x + (x < 10), ey + 1, INK)
+        else: r(x - (x > 10), ey, x + 1, ey + 2, WHITE) if x > 10 else r(x, ey, x + 2, ey + 2, WHITE); r(x + (1 if x < 10 else 0), ey + 1, x + (1 if x < 10 else 0), ey + 2, INK)
+    if not asleep and not small: r(9, y0 + head, 10, y0 + head, INK)                      # a little smile
+    return outline(im)
 H = (232, 156, 118, 255)
 ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,255), (248,192,72,255))] + [
     dict(small=True, body=H, hat=('brim', (150, 110, 66, 255))),     # explorer
@@ -85,10 +118,12 @@ ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,
     dict(body=(140, 118, 220, 255), duet=True)] + [                  # Claude Duet
     dict(body=c, guest=g, small=sm) for sm in (False, True) for g, c in (('opencode', (136,144,164,255)), ('codex', (226,234,252,255)), ('muse', (72,128,240,255)), ('agy', (236,240,248,255)))]  # visitors, then their helpers
 def sprites():
-    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 20))
+    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 60))
     for j, kw in enumerate(ROWS):
         for i, f in enumerate(FRAMES): at.paste(critter(f, **kw), (20 * i, 20 * j))
     at.paste(Image.open(os.path.join(ART, 'muse-sprite.png')).convert('RGBA'), (0, 20 * len(ROWS)))   # Muse drew herself
+    for j, small in ((1, False), (2, True)):
+        for i, f in enumerate(FRAMES): at.paste(qwen(f, small), (20 * i, 20 * (len(ROWS) + j)))
     up(at).save(os.path.join(OUT, 'sprites.png'), optimize=True)
 
 # ---------- the village: 320x220, two screens side by side, in the spirit of handheld monster RPGs ----------

@@ -47,3 +47,8 @@ test('Muse can only say what she is doing', async () => {
   assert.equal((await fetch(url + '/state?k=m1')).status, 403, 'her key opens nothing else'); far.closeAllConnections(); far.close();
   const none = village.create({ key: 'k1', pushKey: PUSH }), u2 = await open(none); assert.equal((await fetch(u2 + '/muse', { method: 'POST' })).status, 403); assert.equal((await (await fetch(u2 + '/state?k=k1')).json()).agents.length, 0); none.closeAllConnections(); none.close();
 });
+test('OpenCode looks like Qwen only while it uses Qwen', () => {
+  const w = new World(), go = (m, x) => w.event(Object.assign({ who: 'opencode', session_id: 'o', cwd: '/a/app', hook_event_name: 'Thinking' }, m && { model: m }, x)), a = () => w.view().agents;
+  go(); assert.equal(a()[0].w, 'opencode'); go('qwen4-35b-a3b'); go(null, { agent_id: 'h', agent_type: 'explore' }); assert.deepEqual(a().map(x => x.w), ['qwen', 'qwen']); go('gemma-4'); assert.equal(a()[0].w, 'opencode');
+  w.event({ session_id: 'c', cwd: '/a/b', hook_event_name: 'SessionStart' }); assert.equal(a().slice(-1)[0].w, undefined);
+});

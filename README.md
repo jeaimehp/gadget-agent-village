@@ -60,6 +60,7 @@ Claude isn't the only one who works here. These can move in too, each with its o
 | Agent | Character | What to know |
 |---|---|---|
 | **OpenCode** | A little terminal with an antenna | Shows which model it's using. Mine runs Qwen4 on a computer at home, so its house says "at home." |
+| **OpenCode with Qwen** | Three blue bars with a face, after the Qwen logo | Shows up by itself when OpenCode is using a Qwen model. |
 | **Codex** | A cloud with `>_` for eyes | Codex skips new hooks until you OK them. Open `codex` and type `/hooks`. |
 | **Antigravity** | An astronaut who never touches the ground | It can't tell the village when it's waiting for permission. |
 | **Muse Code** | A singer with a gold laurel wreath | This is Meta's coding tool, not the Muse app. Built from its docs. I haven't tried it with the real thing yet. |
@@ -88,7 +89,7 @@ Authorization: Bearer <her key>
 
 `state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else. My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
 
-![The four neighbors: a terminal, a cloud, a blue singer and an astronaut](docs/images/neighbors.png)
+![The neighbors: a terminal, a cloud, a blue singer, an astronaut, and Qwen in blue](docs/images/neighbors.png)
 
 <sub>I drew these characters for this project. They aren't official mascots.</sub>
 
@@ -106,7 +107,7 @@ node hooks/install.js --approve
 
 A tap on that phone lets Claude do something on your Mac, so I was picky:
 
-- You see the whole request, word for word. If it doesn't fit, there's no OK button and you answer on the Mac.
+- You see the whole request, word for word. A long one comes in pages, and OK only shows up on the last page. Past 12 pages there's no OK, and you answer on the Mac.
 - OK takes two taps. No takes one. Neither works for the first second, so you can't hit it by accident.
 - It only ever says yes to that one request. There's no "always allow."
 - Requests are encrypted and answers are signed, with a key that goes to the phone over the USB cable.

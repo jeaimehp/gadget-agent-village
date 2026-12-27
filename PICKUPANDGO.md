@@ -8,8 +8,8 @@ Start here to continue the project, whether you're me or Claude.
 ## Check on it
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
-node --test test/state.test.js       # 16 tests
-node --test test/village.test.js     # 4 tests, the server-elsewhere setup
+node --test test/state.test.js       # 17 tests
+node --test test/village.test.js     # 5 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```

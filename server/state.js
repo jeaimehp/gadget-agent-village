@@ -17,6 +17,9 @@ const clean = (s, n) => String(s || '').replace(/[^\w .+-]/g, '').slice(0, n);
 const activity = t => TOOLS[t] || (/chrome|browser|web|fetch|search/i.test(t || '') ? 'web' : 'tool');
 const endsWithQuestion = m => typeof m === 'string' && /\?["')*_\s]*$/.test(m.trim());
 
+// OpenCode dresses for the model it's using.
+const look = s => s.w === 'opencode' && /qwen/i.test(s.m || '') ? 'qwen' : s.w;
+
 class World {
   constructor(now) { this.now = now || Date.now; this.sessions = new Map(); }
 
@@ -98,8 +101,8 @@ class World {
       i++;
       const age = x => Math.max(0, Math.round((t - x.since) / 1000));
       const sign = opts && opts.signs ? opts.signs.of(s.dir) : null;
-      out.push({ id: s.id, i: sign ? sign.kind : undefined, pic: sign && sign.png ? 1 : undefined, w: s.w, k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
-      for (const h of s.helpers.values()) out.push({ id: h.id, p: s.id, w: s.w, k: 'helper', n: h.n, s: h.s, a: h.a, t: age(h) });
+      out.push({ id: s.id, i: sign ? sign.kind : undefined, pic: sign && sign.png ? 1 : undefined, w: look(s), k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
+      for (const h of s.helpers.values()) out.push({ id: h.id, p: s.id, w: look(s), k: 'helper', n: h.n, s: h.s, a: h.a, t: age(h) });
     }
     return { v: 1, agents: out, duet: 'unavailable' };
   }

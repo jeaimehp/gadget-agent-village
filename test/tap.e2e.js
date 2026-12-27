@@ -20,6 +20,11 @@ const { create } = require('../server/server'), { World } = require('../server/s
     await tap(230, 440); await wait(350); await tap(230, 440); await wait(300); assert.equal(r.v, undefined, 'early taps must do nothing');
     await wait(1200); await tap(230, 440); await wait(500); assert.equal(r.v, undefined, 'one tap is not enough'); await tap(230, 440); await wait(700); assert.equal(r.v, 'allow'); console.log('ok - OK takes two taps, after a pause');
     r = ask('echo two'); await wait(3000); await tap(80, 440); await wait(700); assert.equal(r.v, 'deny'); console.log('ok - No takes one');
-    r = ask('x'.repeat(4000)); await wait(3000); await tap(230, 440); await wait(500); await tap(230, 440); await wait(700); assert.equal(r.v, undefined); await tap(80, 440); await wait(700); assert.equal(r.v, 'deny'); console.log('ok - too long to show has no OK');
+    r = ask(Array.from({ length: 70 }, (_, i) => 'echo line ' + i).join('\n')); await wait(3000);
+    const shot = async n => { if (process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, 'page' + n + '.png'), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 320, height: 480, scale: 1 } })).data, 'base64')); };
+    await shot(1); await tap(230, 440); await wait(200); await tap(160, 394); await wait(200); await tap(230, 440); await wait(200); await shot(2); await tap(230, 440);
+    await wait(100); await tap(230, 440); await wait(350); await tap(230, 440); await wait(500); assert.equal(r.v, undefined, 'tapping fast through More must not approve');
+    await wait(1200); await shot(3); await tap(230, 440); await wait(500); assert.equal(r.v, undefined); await tap(230, 440); await wait(700); assert.equal(r.v, 'allow'); console.log('ok - a long one has OK on its last page');
+    r = ask('x'.repeat(30000)); await wait(3000); await tap(230, 440); await wait(500); await tap(230, 440); await wait(700); assert.equal(r.v, undefined); await tap(80, 440); await wait(700); assert.equal(r.v, 'deny'); console.log('ok - too long to show has no OK');
   } finally { c.kill(); web.close(); web.closeAllConnections(); s.close(); s.closeAllConnections(); await wait(500); fs.rmSync(dir, { recursive: true, force: true }); }
 })().catch(e => { console.error('not ok', e.message); process.exit(1); });

@@ -70,7 +70,7 @@ test('phone and server agree on signing, and tampering fails', () => {
   assert.equal(d.answer(n.id, 'allow', phone.answer(d.key, n.id, 'allow')), true); assert.equal(got, 'allow'); assert.equal(d.answer(n.id, 'allow', phone.answer(d.key, n.id, 'allow')), false);
 });
 test('what cannot be shown in full cannot be approved', () => {
-  const d = new Desk('ab'.repeat(32)); let got; d.ask({ tool_name: 'Bash', tool_input: { command: 'a'.repeat(3000) } }, 'x', v => { got = v; }); const n = d.next();
+  const d = new Desk('ab'.repeat(32)); let got; d.ask({ tool_name: 'Bash', tool_input: { command: 'a'.repeat(30000) } }, 'x', v => { got = v; }); const n = d.next();
   assert.equal(phone.open(d.key, n).full, false); assert.equal(d.answer(n.id, 'allow', phone.answer(d.key, n.id, 'allow')), false); assert.equal(d.answer(n.id, 'deny', phone.answer(d.key, n.id, 'deny')), true); assert.equal(got, 'deny');
   assert.ok(describe({ tool_name: 'T', tool_input: { b: 1, command: 'c', z: { q: 2 } } }).text.startsWith('command: c\nb: 1'));
 });
@@ -116,4 +116,8 @@ test('the visitors installer adds, repeats and removes cleanly', () => {
   fs.mkdirSync(path.join(d, '.codex')); fs.writeFileSync(path.join(d, '.codex/hooks.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine' }] }] } }));
   run('codex', 'agy', 'muse', 'opencode'); run('codex', 'agy', 'muse', 'opencode'); assert.equal(rd('.codex/hooks.json').hooks.Stop.length, 2); assert.equal(rd('.config/muse/settings.json').schema_version, 1); assert.equal(rd('.gemini/config/hooks.json')['claude-village'].Stop.length, 1); assert.ok(!('PreToolUse' in rd('.gemini/config/hooks.json')['claude-village'])); assert.ok(fs.existsSync(path.join(d, '.config/opencode/plugins/claude-village.js')));
   run('--remove', 'codex', 'agy', 'muse', 'opencode'); assert.deepEqual(rd('.codex/hooks.json').hooks, { Stop: [{ hooks: [{ type: 'command', command: 'mine' }] }] }); assert.deepEqual(rd('.gemini/config/hooks.json'), {}); assert.ok(!fs.existsSync(path.join(d, '.config/opencode/plugins/claude-village.js')));
+});
+test('a long request comes in pages and can be approved', () => {
+  const d = new Desk('ab'.repeat(32)), command = Array.from({ length: 70 }, (_, i) => 'line ' + i).join('\n'); let got; d.ask({ tool_name: 'Bash', tool_input: { command } }, 'x', v => { got = v; }); const n = d.next(), o = phone.open(d.key, n);
+  assert.deepEqual([o.text, o.full, o.pages], ['command: ' + command, false, 3]); assert.equal(d.answer(n.id, 'allow', phone.answer(d.key, n.id, 'allow')), true); assert.equal(got, 'allow');
 });
