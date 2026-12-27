@@ -4,6 +4,8 @@ I had an old Palm Pre Plus and a question: could it sit on my desk and show me w
 
 **Website and playable demo:** [jeaimehpc.com/gadget-agent-village](http://jeaimehpc.com/gadget-agent-village/)
 
+**New to software?** [The plain-words guide](http://jeaimehpc.com/gadget-agent-village/guide.html) explains how it all works from the beginning.
+
 <p align="center">
   <img src="docs/images/village.gif" alt="Animated: agents walking around the village, helpers heading out to work, and one asking a question" width="320">
   &nbsp;
@@ -186,6 +188,14 @@ Check it with `tools/service.sh status`. `phoneSeenSecondsAgo` should be a small
 If your Mac's address changes, run `tools/deploy.sh` again. If Wi-Fi won't cooperate, run `tools/usb-live.js` and it all goes over the cable.
 
 ### Setup B: the server on a Kubernetes homelab
+
+![How the homelab version fits together: the Mac sends signed updates to an always-on server, and the phone reads from there](docs/images/homelab-overview.svg)
+
+<details><summary>What happens to a permission request</summary>
+
+![A permission request goes from the Mac through the homelab to the phone and back, locked the whole way](docs/images/homelab-permission.svg)
+
+</details>
 
 This is how mine runs. The phone talks to the cluster, and a small reporter stays on your Mac, because that's where Claude is.
 

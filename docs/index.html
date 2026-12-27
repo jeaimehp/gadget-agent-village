@@ -9,7 +9,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
 a{color:#2c5aa0}h1,h2,h3{line-height:1.2;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3.1rem);margin:0 0 .5em}h2{font-size:clamp(1.5rem,3.4vw,2rem);margin:0 0 .7em}h3{margin:0 0 .3em;font-size:1.12rem}
 .w{max-width:1060px;margin:auto;padding:0 22px}section{padding:58px 0}img{max-width:100%;height:auto}.px{image-rendering:pixelated}
-nav{background:var(--ink)}nav .w{display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:11px;padding-bottom:11px}nav a{color:#fff;text-decoration:none;font-size:.95rem}nav a:hover,nav a:focus{text-decoration:underline}nav a:first-child{font-weight:700;margin-right:auto}
+html{scroll-padding-top:52px}nav{background:var(--ink);position:sticky;top:0;z-index:10}nav .w{display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:11px;padding-bottom:11px}nav a{color:#fff;text-decoration:none;font-size:.95rem}nav a:hover,nav a:focus{text-decoration:underline}nav a:first-child{font-weight:700;margin-right:auto}
 header{background:var(--grass);padding:52px 0}header .w{display:grid;grid-template-columns:1fr auto;gap:52px;align-items:center}header p{font-size:1.15rem;max-width:33em}
 .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:11px 19px;border-radius:8px;margin:6px 8px 0 0;font-weight:600}.btn.alt{background:#fff;color:var(--ink)}
 .pre{background:#15161d;border-radius:46px;padding:44px 17px 62px;width:354px;margin:auto;position:relative;box-shadow:0 14px 34px rgba(20,40,30,.35)}.pre iframe{display:block;width:320px;height:480px;border:0;border-radius:6px;background:#2b1f26}.pre:after{content:"";position:absolute;bottom:27px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:4px;background:#8d92a5}.pre:before{content:"";position:absolute;top:19px;left:50%;width:62px;height:8px;margin-left:-31px;border-radius:5px;background:#3a3d4b}
@@ -22,8 +22,9 @@ ol.story{list-style:none;padding:0;margin:0}ol.story>li{display:grid;grid-templa
 footer{background:var(--leaf);color:#fff;padding:34px 0;font-size:.95rem}footer a{color:#fff}
 @media(max-width:820px){header .w,ol.story>li{grid-template-columns:1fr}ol.story figure{max-width:300px}section{padding:42px 0}}
 @media(max-width:390px){.pre{transform:scale(.88);transform-origin:top center;margin:0 -20px -50px}}
+@media(max-width:820px){nav .w{flex-wrap:nowrap;overflow-x:auto;gap:20px;scrollbar-width:none}nav .w::-webkit-scrollbar{display:none}nav a{white-space:nowrap}}
 </style></head><body>
-<nav><div class="w"><a href="#top">Agent Village</a><a href="#cast">Who's who</a><a href="#web">Web app</a><a href="#how">How it works</a><a href="#build">Build one</a><a href="#story">Story</a><a href="#faq">Questions</a><a href="https://github.com/jeaimehp/gadget-agent-village">GitHub</a></div></nav>
+<nav><div class="w"><a href="#top">Agent Village</a><a href="#cast">Who's who</a><a href="#web">Web app</a><a href="#how">How it works</a><a href="guide.html">Plain-words guide</a><a href="#build">Build one</a><a href="#story">Story</a><a href="#faq">Questions</a><a href="https://github.com/jeaimehp/gadget-agent-village">GitHub</a></div></nav>
 <header id="top"><div class="w"><div>
 <h1>My old Palm Pre has a new job</h1>
 <p>It sits on my desk and shows me what Claude is up to. Every Claude agent on my Mac is a little character in a pixel village. They read at the library, edit in the workshop, and run commands at the forge. When one needs me, it stops and waves, and I can tap OK right on the phone.</p>
@@ -51,7 +52,7 @@ footer{background:var(--leaf);color:#fff;padding:34px 0;font-size:.95rem}footer 
 <div class="g" style="margin-top:26px"><div><h3>Look inside</h3>Click a house to see the goal, the status, the helpers, and which computer and folder it's running in.</div><div><h3>See who needs you</h3>The tab's title says when someone is waiting. You can read a permission request here, but you answer it on the Mac or the Pre.</div><div><h3>Stays on your Mac</h3>It only opens on the Mac that runs the agents, and its key can't approve anything.</div></div>
 <p>You don't need a Pre for this part. Once the server and hooks from <a href="#build">Build one</a> are in, run <code>bash tools/web.sh</code>.</p></div></section>
 
-<section id="how"><div class="w"><h2>How it works</h2><div class="g">
+<section id="how"><div class="w"><h2>How it works</h2><p>New to all this? <a href="guide.html">The plain-words guide</a> explains everything from the beginning, with no software or hardware know-how needed.</p><div class="g">
 <div><h3>Claude Code speaks up</h3>It can run a small command whenever something happens, called a hook. Mine pass along each event in the background.</div>
 <div><h3>A server keeps the list</h3>A small server, on the Mac or a homelab, turns those events into who is doing what. The village only gets names and states. Goals and permission requests are encrypted.</div>
 <div><h3>The Pre draws it</h3>The app checks in once a second over Wi-Fi and moves everybody around. If Wi-Fi won't play along, the USB cable works too.</div></div></div></section>
@@ -64,7 +65,7 @@ tools/service.sh install     # the server, now and at every login
 node hooks/install.js        # adds the hooks, after backing up your settings
 tools/deploy.sh              # puts the app on the Pre and opens it
 tools/web.sh                 # opens the web app in your browser</pre>
-<p>That runs everything on your Mac. Have a homelab? The server can live on a Kubernetes cluster instead, which is how mine runs now. The village stays up when the Mac sleeps, and the cluster can't read your goals or approve anything. <a href="https://github.com/jeaimehp/gadget-agent-village#setup-b-the-server-on-a-kubernetes-homelab">Here's how to set that up</a>.</p>
+<p>That runs everything on your Mac. Have a homelab? The server can live on a Kubernetes cluster instead, which is how mine runs now. The village stays up when the Mac sleeps, and the cluster can't read your goals or approve anything. <a href="https://github.com/jeaimehp/gadget-agent-village#setup-b-the-server-on-a-kubernetes-homelab">Here's how to set that up</a>, and <a href="guide.html#homelab">here are diagrams of how it works</a>.</p>
 <p>The <a href="https://github.com/jeaimehp/gadget-agent-village#set-it-up">README has every step</a>, including how to join Wi-Fi without the phone's keyboard and how to remove it all.</p></div></section>
 
 <section id="story"><div class="w"><h2>How it went</h2><p>I plugged in the phone, told Claude Code what I wanted, and let it work. Here's the real order of things, including the parts that didn't work the first time.</p><ol class="story">

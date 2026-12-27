@@ -46,6 +46,8 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 
 The village was called Claude Village until December 27, 2026. The repo and web address changed from `claude-palmpre-gadget` to `gadget-agent-village` the same day. The app id, login service, log, hook files and `~/.config/claude-palmpre-gadget` keep their old names on purpose: renaming them would break what's installed.
 
+`docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.
+
 ## Things that bit us
 - **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
 - **The project folder must be named `gadget-agent-village` or `claude-palmpre-gadget`** (its name until December 27, 2026, and still the folder on this Mac). The installers recognize their own hooks by it.
