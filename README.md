@@ -63,7 +63,7 @@ Claude isn't the only one who works here. These can move in too, each with its o
 | **OpenCode with Qwen** | Three blue bars with a face, after the Qwen logo | Shows up by itself when OpenCode is using a Qwen model. |
 | **Codex** (from ChatGPT) | A puffy lavender and blue cloud with `>_` for a face | Codex skips new hooks until you OK them. Open `codex` and type `/hooks`. Regular ChatGPT chats don't show up. |
 | **Antigravity** | A rainbow arch, after its logo, that never touches the ground | It can't tell the village when it's waiting for permission. |
-| **Cursor's agent** | A dark cube with the logo's white arrow for a face | The older version can't say when it's waiting for permission. The new one, Grok Build, should, but I haven't tried it with the real thing yet. |
+| **Cursor's agent** | A dark cube with the logo's white arrow for a face | The older version can't say when it's waiting for permission. The new one, Grok Build, should, but I haven't seen it ask yet. |
 | **Muse Code** | A singer with a gold laurel wreath | This is Meta's coding tool, not the Muse app. Built from its docs. I haven't tried it with the real thing yet. |
 
 ```bash

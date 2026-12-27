@@ -50,7 +50,7 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 - **The webcam sees a white screen** on auto exposure. For good photos, set the phone's brightness to 10 (normal is 40), set the webcam's exposure and gain by hand, and combine a dark shot of the screen with a brighter one of the phone.
 
 ## Not done yet
-- [ ] Cursor's new terminal version, Grok Build: its hooks are done from its guide, but it needs a sign-in before a real try. Same for the end of a turn in the older version.
+- [ ] Cursor's agent (Grok Build) shows up and works. Still to see with the real one: a permission prompt, an interrupted turn, and helpers.
 - [ ] Muse: her entrance, character and house work. Waiting for her first report from her side.
 - [ ] Homelab server: a node going down, and a server restart.
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
