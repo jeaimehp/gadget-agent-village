@@ -32,12 +32,13 @@ First check whether it's already supported: `WHO` in `server/others.js` and the 
 | A tool on the Mac with plugins, no hooks | a plugin | `hooks/opencode-village.js` |
 | A supported tool using another model | a new look only | `look()` in `server/state.js` (`qwen`) |
 | An app in the cloud | it reports for itself | `/muse` in `server/village.js` |
+| An agent on a server, maybe with several processes | a plugin there that reports for it | `/hermes` in `server/village.js` and `hooks/hermes-village` |
 
 Read the agent's current official docs for its hooks or plugins, and check the installed version (`NAME --version`). Don't guess
 event names. If it has no way to report, say so. Never invent a status for it.
 
-The cloud way needs the homelab server and a private HTTPS address, and **`village.js` only has room for one such app today**.
-A second one means extending it: a key, id, look and name for each. It also means updating the cluster's own copy and Secret,
+The cloud way needs the homelab server and a private HTTPS address, and **`village.js` has a route each for Muse and Hermes, nothing general**.
+Another one means extending it: a key, id, look and name for each. It also means updating the cluster's own copy and Secret,
 which is a deployment, so ask first.
 
 ## 2. Draw it

@@ -1,0 +1,48 @@
+{
+  "colors": {
+    "h": "#3a2c30",
+    "s": "#7c6870",
+    "w": "#ffffff",
+    "c": "#5c5870",
+    "g": "#ffc828",
+    "f": "#d89868",
+    "k": "#3a2c30",
+    "j": "#f4f4fa",
+    "p": "#485078",
+    "eye": "#201820"
+  },
+  "arms": [
+    "j",
+    "j"
+  ],
+  "legs": [
+    "p",
+    "p"
+  ],
+  "shoulder": 10,
+  "big": [
+    "..h.wwwwww.h..",
+    ".hhwhhhhhhwhh.",
+    "hhwhhsshhshwhh",
+    ".hwhhhhhhhhwh.",
+    "hhwhffffffhwhh",
+    ".ccfLfffRffcc.",
+    "cgcffffffffcgc",
+    "cgcffffffffcgc",
+    ".ccffffffffcc.",
+    "...ffkkkkff...",
+    "...jjjjjjjj...",
+    "...jgjjjjjj..."
+  ],
+  "small": [
+    ".h.wwww.h.",
+    "hhwhhhhwhh",
+    ".whhsshhw.",
+    "hwhffffhwh",
+    "ccfLffRfcc",
+    "ccffffffcc",
+    "..ffkkff..",
+    "..jjjjjj.."
+  ],
+  "smallShoulder": 7
+}

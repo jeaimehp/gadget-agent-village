@@ -1,0 +1,3 @@
+name: claude-village
+version: 1.0.0
+description: Tells Claude Village what kind of work Hermes is doing. Only a state and an activity, never what it's about.

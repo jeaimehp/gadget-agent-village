@@ -65,6 +65,7 @@ Claude isn't the only one who works here. These can move in too, each with its o
 | **Antigravity** | A rainbow arch, after its logo, that never touches the ground | It can't tell the village when it's waiting for permission. |
 | **Cursor's agent** | A dark cube with the logo's white arrow for a face | The older version can't say when it's waiting for permission. The new one, Grok Build, should, but I haven't seen it ask yet. |
 | **Muse Code** | A singer with a gold laurel wreath | This is Meta's coding tool, not the Muse app. Built from its docs. I haven't tried it with the real thing yet. |
+| **Hermes Agent** | Curly dark hair, big headphones, a goatee and a white jacket | Runs on a server, not on the Mac, and reports for himself. He has [his own setup](#hermes-agent). |
 
 ```bash
 node hooks/install-others.js opencode codex agy cursor muse     # only the ones you use
@@ -90,7 +91,18 @@ Authorization: Bearer <her key>
 
 `state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else. My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
 
-![The neighbors: a terminal, a blue cloud, a blue singer, a rainbow arch, Qwen in blue, and a dark cube](docs/images/neighbors.png)
+### Hermes Agent
+
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) usually runs on a server, so he reports for himself too. This needs Setup B. No HTTPS address is needed if he runs in the same cluster.
+
+1. Run `tools/remote.js hermes`, then send the Secret and restart the deployment as in Setup B. To call him something else, set `VILLAGE_HERMES_NAME`.
+2. Copy `hooks/hermes-village` to `plugins/claude-village` in his Hermes home. Put this in a `config.json` beside it, readable only by him:
+   `{"url": "http://village.village:8788/hermes", "key": "<hermesKey from your config>"}`
+3. Add `claude-village` to `plugins.enabled` in his `config.yaml` and restart him.
+
+He shows when he's thinking, reading, editing, on the web, running something, waiting for you, done, or stuck on an error. If he stops reporting for three minutes, he "went quiet." The plugin sends a state and an activity, never what it's about, and his key can't do anything else. His helpers don't show up yet, and you answer his questions where he asked them, not on the phone.
+
+![The neighbors: a terminal, a blue cloud, a blue singer, a rainbow arch, Qwen in blue, a dark cube, and Hermes with curly hair and headphones](docs/images/neighbors.png)
 
 <sub>I drew these characters for this project. They aren't official mascots.</sub>
 

@@ -9,7 +9,7 @@ Start here to continue the project, whether you're me or Claude.
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
 node --test test/state.test.js       # 21 tests
-node --test test/village.test.js     # 5 tests, the server-elsewhere setup
+node --test test/village.test.js     # 7 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
@@ -39,6 +39,7 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. `check.js` there runs every test and check at once.
 
 ## Things that bit us
+- **Hermes Agent 1.1 runs command-line chats inside its gateway**, so a throwaway `HERMES_HOME` can't chat. To test the plugin alone, run `AIAgent` from Python with that home.
 - **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
 - **The project folder must be named `claude-palmpre-gadget`.** The installers recognize their own hooks by it.
 - **macOS blocks Node from the home network** ("no route to host"), but not Apple's `curl`. The reporter uses curl for that reason.
@@ -52,6 +53,7 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 ## Not done yet
 - [ ] Cursor's agent (Grok Build) shows up and works. Still to see with the real one: a permission prompt, an interrupted turn, and helpers.
 - [ ] Muse: her entrance, character and house work. Waiting for her first report from her side.
+- [ ] Hermes: his helpers don't show up, and a real approval or question from him hasn't been seen on the phone yet.
 - [ ] Homelab server: a node going down, and a server restart.
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
 - [ ] Confirm the Mac's own permission question stays up while the phone is asking.

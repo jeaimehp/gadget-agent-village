@@ -29,7 +29,7 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud'], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25] };
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud'], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
   function helperRow(n, w) { return GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
@@ -128,6 +128,7 @@
     if (c.a == 'think') return ST.stand; return ST.work[f];
   }
   // ---------- inside a house ----------
+  var SELF = { museapp: ['Lives in the cloud and helps with everyday things', 'She only shares what kind of work it is.'], hermes: ['Lives on a server and never goes home', 'He only shares what kind of work it is.'] };   // they report for themselves
   var room = null, roomArt = new Image(), SPOT = [[160, 296], [62, 336], [258, 336], [112, 376], [208, 376], [62, 402], [258, 402]]; roomArt.src = 'img/room.png';
   function wrap(t, n, max) { var o = [], w = String(t).split(' '), l = '', i; for (i = 0; i < w.length; i++) { while (w[i].length > n) { if (l) { o.push(l); l = ''; } o.push(w[i].slice(0, n)); w[i] = w[i].slice(n); } if ((l + ' ' + w[i]).length > n && l) { o.push(l); l = w[i]; } else l = l ? l + ' ' + w[i] : w[i]; } if (l) o.push(l); if (o.length > max) { o = o.slice(0, max); o[max - 1] = o[max - 1].slice(0, n - 3) + '...'; } return o; }
   function enter(id) { room = { id: id, at: +new Date(), pick: null, d: null, tries: 0 }; cardId = null; $('card').style.display = 'none'; said.room = ''; look(); }
@@ -136,7 +137,7 @@
   function look() {
     var r = room, x, done = false; if (!r) return; function next() { setTimeout(function () { if (room === r) look(); }, 2000); }
     if (demo) { furnish(r, VILLAGE_DEMO.house(r.id, VILLAGE_DEMO(demoAt ? +demoAt : (+new Date() - t00) / 1000))); return next(); }
-    if (r.id == 'museapp') { x = chars[r.id]; furnish(r, x ? { w: x.w, n: x.n, goal: 'Lives in the cloud and helps with everyday things', now: 'She only shares what kind of work it is.', s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
+    if (SELF[r.id]) { x = chars[r.id]; furnish(r, x ? { w: x.w, n: x.n, goal: SELF[r.id][0], now: SELF[r.id][1], s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
     if (!C.urls || !C.approveKey) return leave();
     x = new XMLHttpRequest(); function end(d) { if (done) return; done = true; furnish(r, d); next(); } setTimeout(function () { end(null); }, 4000);
     x.onreadystatechange = function () { if (x.readyState != 4 || done) return; var d = null; if (x.status == 200) try { d = VILLAGE_SIGN.open(C.approveKey, JSON.parse(x.responseText)); } catch (e) {} end(d); };

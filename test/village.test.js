@@ -52,3 +52,19 @@ test('OpenCode looks like Qwen only while it uses Qwen', () => {
   go(); assert.equal(a()[0].w, 'opencode'); go('qwen4-35b-a3b'); go(null, { agent_id: 'h', agent_type: 'explore' }); assert.deepEqual(a().map(x => x.w), ['qwen', 'qwen']); go('gemma-4'); assert.equal(a()[0].w, 'opencode');
   w.event({ session_id: 'c', cwd: '/a/b', hook_event_name: 'SessionStart' }); assert.equal(a().slice(-1)[0].w, undefined);
 });
+test('Hermes can only say what he is doing, from several places at once', async () => {
+  let t = 1e12; const far = village.create({ key: 'k1', pushKey: PUSH, museKey: 'm1', hermesKey: 'h1', hermesName: 'Herman' }, () => t), url = await open(far), him = async () => { const a = (await (await fetch(url + '/state?k=k1')).json()).agents.find(x => x.id === 'hermes'); return [a.s, a.a]; };
+  const say = async (b, k, p) => (await fetch(url + (p || '/hermes'), { method: 'POST', headers: { Authorization: 'Bearer ' + (k || 'h1') }, body: typeof b === 'string' ? b : JSON.stringify(b) })).status;
+  assert.deepEqual(await him(), ['quiet', 'rest'], 'silent until he reports'); assert.equal(await say({ from: 'a', state: 'working' }, 'm1'), 403); assert.equal(await say({ state: 'working' }, 'h1', '/muse'), 403); assert.equal((await fetch(url + '/state?k=h1')).status, 403);
+  for (const b of ['junk', 'null', { state: 'working' }, { from: 'a b', state: 'working' }, { from: 'a', state: 'constructor' }]) assert.equal(await say(b), 400);
+  await say({ from: 'a', state: 'resting' }); assert.deepEqual(await him(), ['idle', 'rest']);
+  assert.equal(await say({ from: 'a', state: 'working', activity: 'web', prompt: 'fence' }), 204); assert.deepEqual(await him(), ['work', 'web']); assert.ok(!(await (await fetch(url + '/state?k=k1')).text()).includes('fence'));
+  await say({ from: 'b', state: 'working', activity: 'edit' }); await say({ from: 'b', state: 'done' }); assert.deepEqual(await him(), ['work', 'web'], 'one chat finishing is not all of them');
+  await say({ from: 'b', state: 'question' }); assert.deepEqual(await him(), ['ask', 'question']); await say({ from: 'b', state: 'done' }); await say({ from: 'a', state: 'done' }); assert.deepEqual(await him(), ['done', 'rest']);
+  for (let i = 0; i < 6; i++) { t += 60e3; await say({ from: 'a', state: 'done' }); } assert.deepEqual(await him(), ['idle', 'rest'], 'repeating done does not keep him celebrating');
+  await say({ from: 'a', state: 'working' }); await say({ from: 'a', state: 'failed' }); assert.equal((await him())[0], 'error'); await say({ from: 'a', state: 'working' }); assert.equal((await him())[0], 'work');
+  t += 4 * 60e3; assert.deepEqual(await him(), ['quiet', 'rest'], 'a process that died is not working'); far.closeAllConnections(); far.close();
+});
+test('the Hermes plugin sends states and nothing else', () => {
+  const out = require('child_process').spawnSync('python3', [path.join(__dirname, 'hermes_plugin.py')], { encoding: 'utf8', timeout: 20000 }); assert.equal(out.status, 0, out.stdout + out.stderr);
+});
