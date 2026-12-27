@@ -10,7 +10,7 @@ I had an old Palm Pre Plus and a question: could it sit on my desk and show me w
   <img src="docs/images/photo-village.jpg" alt="Photo of the Palm Pre Plus running the village" width="300">
 </p>
 
-<sub>Left: the demo, with made-up project names. Right: the real phone, photographed with a webcam. The screen was dimmed for the photo.</sub>
+<sub>Left: the demo, with made-up project names. Right: the same demo on the real phone, photographed with a webcam. Two exposures are combined, one for the screen and one for the phone.</sub>
 
 ## Who lives here
 

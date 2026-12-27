@@ -36,7 +36,7 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - **Apps can't read `/tmp`.** Over USB, messages go through an app relaunch, which needs no files.
 - **`luna-send` prints nothing when run from a script** unless you add `</dev/null`.
 - **Checking a backup too soon only checks the Mac's memory.** Remount the phone first, then compare.
-- **The webcam sees a white screen** unless you dim the phone. Its normal brightness here is 40.
+- **The webcam sees a white screen** on auto exposure. For good photos, set the phone's brightness to 10 (normal is 40), set the webcam's exposure and gain by hand, and combine a dark shot of the screen with a brighter one of the phone.
 
 ## Not done yet
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
