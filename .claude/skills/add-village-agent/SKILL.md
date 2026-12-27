@@ -1,6 +1,6 @@
 ---
 name: add-village-agent
-description: Add a new AI agent to Claude Village, the pixel village on the Palm Pre (claude-palmpre-gadget), with its own character, house label, helpers and live status. Use when the user wants another coding agent, assistant or model to show up in the village or on the Pre, wants one to have its own sprite or icon, or asks why an agent they use isn't in the village.
+description: Add a new AI agent to Agent Village, the pixel village on the Palm Pre (claude-palmpre-gadget), with its own character, house label, helpers and live status. Use when the user wants another coding agent, assistant or model to show up in the village or on the Pre, wants one to have its own sprite or icon, or asks why an agent they use isn't in the village.
 ---
 
 # Add an agent to the village

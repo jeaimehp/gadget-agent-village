@@ -22,10 +22,12 @@ const same = (a, b) => { const h = x => crypto.createHash('sha256').update(Strin
 
 function create(conf, world) {
   let lastPhone = 0, changed = () => {}; const awake = conf.remote ? 25000 : 8000, signs = conf.signs || new Signs(); const desk = conf.approveKey ? new Desk(conf.approveKey) : null;
+  let cloud = { at: 0, list: [] }; const web = require('./web').routes({ conf, world, desk, signs, cloud: () => cloud });
   const server = http.createServer((req, res) => {
     const from = bare(req.socket.remoteAddress), url = new URL(req.url, 'http://x');
     const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(body === undefined ? '' : JSON.stringify(body)); };
     if (!isHome(from)) return req.socket.destroy();
+    if (web(req, res, url, isLocal(from))) return;
     if (req.method === 'POST' && url.pathname === '/event') {
       // The custom header can't be sent by a web page without a CORS check, which this server never approves.
       if (!isLocal(from) || req.headers['x-gadget'] !== '1' || req.headers.origin) return send(403);
@@ -74,7 +76,7 @@ function create(conf, world) {
   server.onChange = f => { changed = f; };
   // Everything the phone may ask for, with the private parts sealed before they leave this Mac.
   server.source = {
-    phoneSeen: server.touchPhone, answer: (id, d, sig) => !!desk && desk.answer(id, d, sig),
+    phoneSeen: server.touchPhone, cloud: l => { cloud = { at: Date.now(), list: Array.isArray(l) ? l.slice(0, 20) : [] }; }, answer: (id, d, sig) => !!desk && desk.answer(id, d, sig),
     snapshot: withIcons => {
       const list = conf.duetList || duet.load(), now = Date.now(), v = world.view({ hideNames: conf.hideNames, signs }), agents = v.agents.concat(duet.agents(list, now, conf.hideNames)), houses = {}, icons = {};
       const put = (id, h) => { if (h) houses[id] = seal(conf.approveKey, 'house' + crypto.randomBytes(12).toString('hex'), h); };

@@ -1,4 +1,4 @@
-// Claude Village for webOS 1.4.5. Plain old JavaScript on purpose: the Pre's browser engine is from 2010.
+// Agent Village for webOS 1.4.5. Plain old JavaScript on purpose: the Pre's browser engine is from 2010.
 (function () {
   var P = window.PalmSystem, C = window.VILLAGE_CONFIG || {}, q = location.search || '';
   var demo = /demo/.test(q), demoAt = (/at=(\d+)/.exec(q) || [])[1], t00 = +new Date() - ((/from=(\d+)/.exec(q) || [])[1] || 0) * 1000;
@@ -94,7 +94,7 @@
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.k == 'home') continue; if (c.s == 'work') n.work++; else if (c.s == 'ask') n.ask++; else n.rest++;
       if (!top || urgent(c) > urgent(top) || (urgent(c) == urgent(top) && c.k == 'code' && top.k != 'code')) top = c; }
     if (top) write('say', [[cut(top.n, 18), 2, 0, 1, 0, -1], [cut(does(top), 18), 2, 18, 1, 0, -1], [n.work + ' busy  ' + n.ask + ' need you  ' + n.rest + ' resting', 2, 37, 0, 2, -1]]);
-    else write('say', [['Claude Village', 2, 0, 1, 0, -1], ['All is quiet', 2, 18, 1, 0, -1], ['Start Claude to wake it up', 2, 37, 0, 2, -1]]);
+    else write('say', [['Agent Village', 2, 0, 1, 0, -1], ['All is quiet', 2, 18, 1, 0, -1], ['Start Claude to wake it up', 2, 37, 0, 2, -1]]);
     $('bar').className = top && (top.s == 'ask' || top.s == 'error') ? top.s : '';
     if (+new Date() > handUntil && top) {
       if (top.s == 'ask' || top.s == 'error') camGoal = top.x > 160 ? 160 : 0;

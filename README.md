@@ -1,4 +1,4 @@
-# Claude Village: a Palm Pre that shows what Claude is up to
+# Agent Village: a Palm Pre that shows what Claude is up to
 
 I had an old Palm Pre Plus and a question: could it sit on my desk and show me what Claude Code is doing? Now it does. The phone runs a tiny pixel village, and every Claude agent on my Mac is a little character living in it. They walk to the library to read, the workshop to edit, and the forge to run commands. When one of them needs me, it stops, waves, and puts a big **?** over its head. If it only needs permission, I can tap OK right on the phone.
 
@@ -97,6 +97,20 @@ Authorization: Bearer <her key>
 ## The signs on the houses
 
 If the project has its own icon or a website, the house gets that favicon. The Mac looks for an icon file first, then a website in `package.json`, a `CNAME` file, or the GitHub repo's homepage. No icon? It gets a drawing of what kind of project it is: a globe for websites, a robot for hardware, a snake for Python, a book for documents, and so on.
+
+## Open it in a browser
+
+```bash
+bash tools/web.sh
+```
+
+That opens the live village in this Mac's browser. After the first time, `http://127.0.0.1:8787/` works as a bookmark.
+
+- The village grows as agents arrive: each session gets a house, and new streets appear when the lots run out. It shrinks again when they leave, and adjusts to the size of the window. If it's bigger than the window, drag or scroll.
+- Click a house or a character to go inside. **Who's here** lists everyone, with whoever needs you first. The tab's title tells you when someone is waiting.
+- You can read a waiting permission request here, but you answer it on the Mac or the Pre.
+- It only opens on the Mac that runs the agents. It has its own key, which can't approve anything.
+- To see it with made-up agents, add `?demo` to the address, or `?demo=40` for a crowd.
 
 ## Say OK from the phone
 
@@ -280,7 +294,8 @@ tools/duet.js "Trip plan" remove
 | `hooks/` | The hook script and its installer |
 | `phone/` | The app that runs on the Pre |
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
-| `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
+| `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) and `node test/web.e2e.js` (the browser village) |
+| `web/` | The browser village. `server/web.js` serves it |
 | `docs/` | The website |
 | `.claude/skills/` | A skill that lets Claude Code add new agents. Open it here and ask |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |

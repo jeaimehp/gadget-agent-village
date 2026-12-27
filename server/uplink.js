@@ -15,6 +15,7 @@ function start(conf, source, post) {
       const body = JSON.stringify(Object.assign({ src: conf.name || os.hostname(), t: last, results: sent }, snap)), r = await post(conf.remote[which % conf.remote.length], body, sign(conf.pushKey, body));
       if (down) console.log('Village server is back'); down = false; icons = r.icons === true; soon = icons;
       if (typeof r.phone === 'number') source.phoneSeen(r.phone);
+      if (source.cloud) source.cloud(r.cloud);
       for (const a of r.answers || []) { results[a.id] = source.answer(a.id, a.d, a.sig) === true; soon = true; }
     } catch (e) { which++; results = Object.assign(sent, results); if (!down) console.error('Village server not reached: ' + e.message); down = true; }
     busy = false; if (!stopped) timer = setTimeout(go, again || soon ? 50 : snap && snap.ask ? 1000 : down ? 3000 : 10000);

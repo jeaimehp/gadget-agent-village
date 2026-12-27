@@ -24,6 +24,7 @@ function create(conf, clock) {
     const s = muse.s === 'work' && now() - muse.at > STALE ? 'quiet' : muse.s === 'ask' && now() - muse.at > GONE ? 'idle' : muse.s;
     return { id: 'museapp', k: 'code', w: 'museapp', i: 'muse', n: conf.museName || 'Muse', s, a: muse.a, t: Math.round((now() - muse.since) / 1000) };
   }
+  const own = () => conf.museKey ? [museNow()] : [];   // those who report here themselves; Macs get them back for the browser page
   function push(b) {
     if (!b || typeof b.src !== 'string' || !b.src || b.src.length > 60 || !Array.isArray(b.agents) || typeof b.t !== 'number') return null;
     const old = macs.get(b.src); if (Math.abs(b.t - now()) > 120e3 || (old && b.t <= old.t)) return null; // an old copy sent again
@@ -31,12 +32,12 @@ function create(conf, clock) {
     const m = { t: b.t, at: now(), agents: b.agents.slice(0, 200), houses: new Map(Object.entries(b.houses || {})), ask: b.ask || null, icons: b.icons ? new Map(Object.entries(b.icons)) : old ? old.icons : new Map() };
     macs.set(b.src, m);
     for (const [id, ok] of Object.entries(b.results || {})) { const a = answers.get(id); if (a) { answers.delete(id); a.done(ok === true); } }
-    return { phone: lastPhone ? now() - lastPhone : null, icons: m.agents.some(a => a.pic && !m.icons.has(a.id)), answers: [...answers].filter(([, a]) => a.src === b.src).map(([id, a]) => ({ id, d: a.d, sig: a.sig })) };
+    return { cloud: own(), phone: lastPhone ? now() - lastPhone : null, icons: m.agents.some(a => a.pic && !m.icons.has(a.id)), answers: [...answers].filter(([, a]) => a.src === b.src).map(([id, a]) => ({ id, d: a.d, sig: a.sig })) };
   }
   function state() {
     const out = [];
     for (const m of live()) { const gap = now() - m.at, late = gap > LATE; for (const a of m.agents) { if (late && a.k === 'helper') continue; const c = Object.assign({}, a, { t: (a.t || 0) + Math.round(gap / 1000) }); if (late && a.k === 'code' && /^(work|ask)$/.test(a.s)) c.s = 'quiet'; out.push(c); } }
-    if (conf.museKey) out.push(museNow());
+    out.push(...own());
     const w = ask(); return { v: 1, agents: out, duet: 'unavailable', ask: w ? w.ask : undefined };
   }
   const server = http.createServer((req, res) => {

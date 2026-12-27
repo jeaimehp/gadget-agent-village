@@ -26,10 +26,11 @@ class Desk {
   constructor(key) { this.key = key; this.waiting = new Map(); }
   ask(e, name, done) {
     const id = crypto.randomBytes(16).toString('hex'), d = describe(e);
-    this.waiting.set(id, { done, whole: d.full || !!d.pages, sealed: seal(this.key, id, Object.assign({ n: name }, d)) });
+    this.waiting.set(id, { done, plain: Object.assign({ n: name }, d), whole: d.full || !!d.pages, sealed: seal(this.key, id, Object.assign({ n: name }, d)) });
     return () => this.waiting.delete(id);
   }
   next() { const w = this.waiting.values().next().value; return w ? w.sealed : undefined; }
+  peek() { const w = this.waiting.values().next().value; return w ? w.plain : undefined; }   // for the browser page on this Mac, which can't answer
   answer(id, d, sig) {
     const w = this.waiting.get(id), good = mac(keys(this.key).ans, id + '|' + d);
     if (!w || !/^(allow|deny)$/.test(d) || typeof sig !== 'string' || sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return false;
