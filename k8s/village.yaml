@@ -1,0 +1,61 @@
+# The village server for a home Kubernetes cluster. See "Setup B" in the README for the commands around it.
+# It keeps everything in memory, so there's no volume. Your Mac fills it again within seconds of a restart.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: village
+  namespace: village
+  labels: {app.kubernetes.io/name: village}
+spec:
+  replicas: 1   # never more: the state is in memory
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: village}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: village}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: village
+          image: node:24-alpine
+          command: [node, /app/village.js]
+          envFrom:
+            - secretRef: {name: village-keys}
+          # env:
+          #   - {name: VILLAGE_MUSE_NAME, value: Muse}   # what to call your Muse, if you add one
+          ports:
+            - {name: http, containerPort: 8788}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 60
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: app, mountPath: /app, readOnly: true}
+      volumes:
+        - name: app
+          configMap: {name: village-app}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: village
+  namespace: village
+spec:
+  type: LoadBalancer   # works out of the box on k3s. Elsewhere you need something like MetalLB, or change this to NodePort.
+  selector: {app.kubernetes.io/name: village}
+  ports:
+    - {name: http, port: 8788, targetPort: http}

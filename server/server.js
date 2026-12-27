@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Status server. Hooks post to it from this Mac only; the phone reads /state with a secret key.
+// With "remote" set in config.json, the phone talks to server/village.js somewhere else and this one only reports to it.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const { World } = require('./state'), { Desk, seal } = require('./approve'), duet = require('./duet'), { Signs } = require('./icons'), { translate } = require('./others');
 const DIR = process.env.GADGET_HOME || path.join(os.homedir(), '.config', 'claude-palmpre-gadget');
@@ -20,7 +21,7 @@ const isHome = a => isLocal(a) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|1
 const same = (a, b) => { const h = x => crypto.createHash('sha256').update(String(x)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
 
 function create(conf, world) {
-  let lastPhone = 0; const signs = conf.signs || new Signs(); const desk = conf.approveKey ? new Desk(conf.approveKey) : null;
+  let lastPhone = 0, changed = () => {}; const awake = conf.remote ? 25000 : 8000, signs = conf.signs || new Signs(); const desk = conf.approveKey ? new Desk(conf.approveKey) : null;
   const server = http.createServer((req, res) => {
     const from = bare(req.socket.remoteAddress), url = new URL(req.url, 'http://x');
     const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(body === undefined ? '' : JSON.stringify(body)); };
@@ -30,7 +31,7 @@ function create(conf, world) {
       if (!isLocal(from) || req.headers['x-gadget'] !== '1' || req.headers.origin) return send(403);
       let size = 0; const parts = [];
       req.on('data', d => { size += d.length; if (size <= 8e6) parts.push(d); });
-      req.on('end', () => { if (size > 8e6) return send(413); let ok = false; try { const e = JSON.parse(Buffer.concat(parts)), who = url.searchParams.get('who'); ok = world.event(who ? translate(who, e, url.searchParams.get('ev')) : e); } catch (e) { /* bad JSON */ } send(ok ? 204 : 400); });
+      req.on('end', () => { if (size > 8e6) return send(413); let ok = false; try { const e = JSON.parse(Buffer.concat(parts)), who = url.searchParams.get('who'); ok = world.event(who ? translate(who, e, url.searchParams.get('ev')) : e); changed(); } catch (e) { /* bad JSON */ } send(ok ? 204 : 400); });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/ask') {
@@ -39,9 +40,9 @@ function create(conf, world) {
       req.on('end', () => {
         let e; try { e = JSON.parse(raw); } catch (x) { return send(400); }
         // Questions and plans need real answers, and a phone that isn't there can't give any.
-        if (!desk || !e || e.hook_event_name !== 'PermissionRequest' || /^(AskUserQuestion|ExitPlanMode)$/.test(e.tool_name) || Date.now() - lastPhone > 8000) return send(204);
-        const drop = desk.ask(e, world.nameOf(e.session_id), d => { world.answered(e); send(200, { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: d === 'allow' ? { behavior: 'allow' } : { behavior: 'deny', message: 'The user said no from their phone.' } } }); });
-        res.on('close', drop);
+        if (!desk || !e || e.hook_event_name !== 'PermissionRequest' || /^(AskUserQuestion|ExitPlanMode)$/.test(e.tool_name) || Date.now() - lastPhone > awake) return send(204);
+        const gone = desk.ask(e, world.nameOf(e.session_id), d => { world.answered(e); changed(); send(200, { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: d === 'allow' ? { behavior: 'allow' } : { behavior: 'deny', message: 'The user said no from their phone.' } } }); });
+        changed(); res.on('close', () => { gone(); changed(); });
       });
       return;
     }
@@ -69,12 +70,26 @@ function create(conf, world) {
       return send(200, { ok: true, sessions: world.sessions.size, phoneSeenSecondsAgo: lastPhone ? Math.round((Date.now() - lastPhone) / 1000) : null });
     send(404);
   });
-  server.requestTimeout = 10000; server.touchPhone = () => { lastPhone = Date.now(); };
+  server.requestTimeout = 10000; server.touchPhone = ago => { lastPhone = Math.max(lastPhone, Date.now() - (ago || 0)); };
+  server.onChange = f => { changed = f; };
+  // Everything the phone may ask for, with the private parts sealed before they leave this Mac.
+  server.source = {
+    phoneSeen: server.touchPhone, answer: (id, d, sig) => !!desk && desk.answer(id, d, sig),
+    snapshot: withIcons => {
+      const list = conf.duetList || duet.load(), now = Date.now(), v = world.view({ hideNames: conf.hideNames, signs }), agents = v.agents.concat(duet.agents(list, now, conf.hideNames)), houses = {}, icons = {};
+      const put = (id, h) => { if (h) houses[id] = seal(conf.approveKey, 'house' + crypto.randomBytes(12).toString('hex'), h); };
+      if (conf.approveKey && conf.details !== false) { for (const a of agents) if (a.k === 'code') put(a.id, world.house(a.id)); else if (a.k === 'duet') put(a.id, duet.house(list, a.id, now)); put('duet', duet.house(list, 'duet', now)); }
+      if (withIcons) for (const a of agents) if (a.pic) { const s = world.sessions.get(a.id), png = s && signs.of(s.dir).png; if (png) icons[a.id] = png.toString('base64'); }
+      return { agents, houses, icons: withIcons ? icons : undefined, ask: desk ? desk.next() : undefined };
+    }
+  };
   return server;
 }
-module.exports = { create, config };
+module.exports = { create, config, CONF };
 if (require.main === module) {
   const c = config(), s = create(c, new World());
   s.on('error', e => { console.error(e.message); process.exit(1); });
-  s.listen(c.port, '0.0.0.0', () => console.log('Village server on port ' + c.port));
+  const away = Array.isArray(c.remote) && c.remote.length && c.pushKey;
+  s.listen(c.port, away ? '127.0.0.1' : '0.0.0.0', () => console.log('Village server on port ' + c.port));
+  if (away) { console.log('Reporting to ' + c.remote.join(', ')); s.onChange(require('./uplink').start(c, s.source).nudge); }
 }

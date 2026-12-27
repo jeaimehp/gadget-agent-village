@@ -71,6 +71,23 @@ node hooks/install-others.js --remove codex
 
 Restart the agent after adding it. The OK button on the phone is only for Claude Code. For the others, the phone shows you're needed and you answer on the Mac.
 
+### Muse, the app
+
+Muse, Meta's assistant app, lives in the cloud, so nothing on the Mac can see what she's doing. She has to say so herself. This needs Setup B, and a private HTTPS address she can reach, because she only sends saved keys over HTTPS. I use Tailscale for that.
+
+1. Run `tools/remote.js muse`, then send the Secret and restart the deployment as in Setup B.
+2. Give her an address. With the Tailscale operator on your cluster: `kubectl apply -f k8s/muse-tailscale.yaml`
+3. Ask her to make a skill that sends this whenever she starts, changes, finishes, or needs you. Give her the key (`museKey` in your config) through her secure prompt, not the chat.
+
+```
+POST https://village.YOUR-TAILNET.ts.net/muse
+Authorization: Bearer <her key>
+
+{"state": "working", "activity": "web"}
+```
+
+`state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else. My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
+
 ![The four neighbors: a terminal, a cloud, a blue singer and an astronaut](docs/images/neighbors.png)
 
 <sub>I drew these characters for this project. They aren't official mascots.</sub>
@@ -105,7 +122,7 @@ Claude Code hooks  ->  village server on the Mac  ->  Wi-Fi  ->  app on the Pre
 ```
 
 1. **Hooks.** Claude Code can run a command when something happens: a prompt, a tool, a question, a helper starting. Mine hand each event to the server and get out of the way.
-2. **Server.** It keeps a short list of who is doing what.
+2. **Server.** It keeps a short list of who is doing what. It can also run on a [homelab server](#setup-b-the-server-on-a-kubernetes-homelab).
 3. **Phone.** The app asks for that list once a second and moves everybody around.
 
 ## What you need
@@ -123,17 +140,98 @@ Claude Code hooks  ->  village server on the Mac  ->  Wi-Fi  ->  app on the Pre
 3. **Install the driver.** Get `novacom-installer-arm64.pkg` (or `x86_64` for Intel) from the [SDK's releases](https://github.com/webOSArchive/webOS-SDK-Redux/releases), plug in the phone, and check that `novacom -l` lists it.
 4. **Point to the SDK.** Unpack the SDK source and set `PALM_SDK` to its `0.6` folder: `export PALM_SDK=~/webos-sdk/0.6`
 5. **Join Wi-Fi.** If your phone's keyboard is as flaky as mine, do it from the Mac: `tools/connect-wifi.py "Your Network"`. It asks for the password in a Mac window and never prints or saves it on the Mac.
-6. **Start everything:**
+6. **Get the code:**
 
 ```bash
 git clone https://github.com/jeaimehp/claude-palmpre-gadget.git
 cd claude-palmpre-gadget
+```
+
+Now pick where the village server runs:
+
+| | A. On your Mac | B. On a homelab server |
+|---|---|---|
+| **Good for** | Trying it out, or having just one computer | A Kubernetes cluster or any machine that's always on |
+| **When the Mac sleeps** | The phone goes dark | The village stays up and everyone goes quiet |
+| **Setup** | Three commands | A few more |
+
+Start with A. You can switch to B later, and back, without losing anything.
+
+### Setup A: everything on your Mac
+
+```bash
 tools/service.sh install     # the server, now and at every login
 node hooks/install.js        # adds the hooks, after backing up your Claude settings
 tools/deploy.sh              # builds the app, installs it on the Pre and opens it
 ```
 
+Check it with `tools/service.sh status`. `phoneSeenSecondsAgo` should be a small number.
+
 If your Mac's address changes, run `tools/deploy.sh` again. If Wi-Fi won't cooperate, run `tools/usb-live.js` and it all goes over the cable.
+
+### Setup B: the server on a Kubernetes homelab
+
+This is how mine runs. The phone talks to the cluster, and a small reporter stays on your Mac, because that's where Claude is.
+
+```
+Claude Code hooks  ->  reporter on the Mac  ->  village server on the cluster  <-  app on the Pre
+```
+
+You need `kubectl` working, and a cluster the phone can reach on your home network. The Service is a `LoadBalancer`, which k3s handles by itself. Other clusters need something like MetalLB, or change it to `NodePort`.
+
+**1. Put the server on the cluster.** It's one file on a stock Node image, so there's nothing to build:
+
+```bash
+kubectl create namespace village
+kubectl -n village create configmap village-app --from-file=server/village.js
+tools/remote.js secret | kubectl apply -f -      # makes the keys and sends them straight to the cluster
+kubectl apply -f k8s/village.yaml
+kubectl -n village get service village           # note the address
+```
+
+If you keep your cluster in Git, encrypt that Secret first, with SOPS for example. Never commit it as is.
+
+**2. Check that it answers.** Use your own address here and below:
+
+```bash
+curl http://192.168.1.50:8788/health             # {"ok":true,"macs":0}
+```
+
+**3. Switch the Mac and the phone over**, with the phone plugged in:
+
+```bash
+tools/remote.js on http://192.168.1.50:8788      # list more addresses if your cluster has them
+tools/service.sh install                         # restarts it as a reporter
+node hooks/install.js                            # only if you skipped Setup A
+tools/deploy.sh                                  # tells the phone the new address
+```
+
+Run the `curl` again. `"macs":1` means your Mac is reporting.
+
+**To update the server** after a `git pull`:
+
+```bash
+kubectl -n village create configmap village-app --from-file=server/village.js --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n village rollout restart deployment village
+```
+
+**To go back to the Mac:** run `tools/remote.js off`, `tools/service.sh install` and `tools/deploy.sh`. Then `kubectl delete namespace village` if you're done with it.
+
+**No Kubernetes?** Any always-on machine with Docker works too. Copy `server/village.js` there, save the output of `tools/remote.js env` beside it as `village.env`, and run:
+
+```bash
+docker run -d --name village --restart unless-stopped -p 8788:8788 --env-file village.env \
+  -v "$PWD/village.js:/app/village.js:ro" node:24-alpine node /app/village.js
+```
+
+**What the server can see:** project folder names, states and icons, the same things that already cross your Wi-Fi. Goals and permission requests are sealed before they leave the Mac with a key the server never gets, so it can't read them or approve anything.
+
+**If something's stuck:**
+- `tail ~/Library/Logs/claude-village.log` says whether the Mac can reach the server.
+- `kubectl` says "no route to host" but the machine is up? macOS may be blocking your terminal. Look in System Settings, Privacy & Security, Local Network.
+- Requests are refused with a 403? The keys don't match. Send the Secret again and restart the deployment.
+
+### Remove it
 
 **To remove it all:** `tools/uninstall.sh --phone`
 
@@ -143,8 +241,8 @@ If your Mac's address changes, run `tools/deploy.sh` again. If Wi-Fi won't coope
 
 **Inside a house**, and when asking permission, the phone needs more: your last request, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
 
-- The server only talks to your home network, and only to an app that has your secret key.
-- Only your own Mac can send it events.
+- On the Mac, the server only talks to your home network, and only to an app that has your secret key. Only your own Mac can send it events.
+- On a homelab server, every report from your Mac is signed. Keep its port on your home network, and never open it to the internet.
 - It's plain HTTP, because a phone this old can't do modern encryption. Someone already on your Wi-Fi could read the village view and the key for it, but not the insides of houses or permission requests. Don't run this on a network you don't trust.
 - Set `"hideNames": true` in `~/.config/claude-palmpre-gadget/config.json` and restart the server to show "Session 1" instead of project names.
 
@@ -175,15 +273,16 @@ tools/duet.js "Trip plan" remove
 
 | Folder | What it is |
 |---|---|
-| `server/` | The village server |
+| `server/` | The village server. `village.js` is the one for a homelab |
+| `k8s/` | Files for running it on Kubernetes |
 | `hooks/` | The hook script and its installer |
 | `phone/` | The app that runs on the Pre |
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
-| `test/` | `node --test test/state.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
+| `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
 | `docs/` | The website |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |
 
-All the art is drawn by `tools/make_art.py`. No image editor and no borrowed sprites.
+All the art is drawn by `tools/make_art.py`. No image editor and no borrowed sprites. The one exception is Muse, who drew herself.
 
 ## How it got made
 

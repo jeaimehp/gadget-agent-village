@@ -4,6 +4,7 @@ Art is drawn at 160x220 logical pixels per screen and doubled for the Pre's 320 
 import os, random
 from PIL import Image, ImageDraw, ImageFont
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'phone', 'img')
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
 S = 2
 INK = (43, 31, 38, 255)
 random.seed(7)
@@ -84,9 +85,10 @@ ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,
     dict(body=(140, 118, 220, 255), duet=True)] + [                  # Claude Duet
     dict(body=c, guest=g, small=sm) for sm in (False, True) for g, c in (('opencode', (136,144,164,255)), ('codex', (226,234,252,255)), ('muse', (72,128,240,255)), ('agy', (236,240,248,255)))]  # visitors, then their helpers
 def sprites():
-    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS)))
+    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 20))
     for j, kw in enumerate(ROWS):
         for i, f in enumerate(FRAMES): at.paste(critter(f, **kw), (20 * i, 20 * j))
+    at.paste(Image.open(os.path.join(ART, 'muse-sprite.png')).convert('RGBA'), (0, 20 * len(ROWS)))   # Muse drew herself
     up(at).save(os.path.join(OUT, 'sprites.png'), optimize=True)
 
 # ---------- the village: 320x220, two screens side by side, in the spirit of handheld monster RPGs ----------
@@ -188,9 +190,9 @@ def room():
     rr(66, 126, 28, 14, INK); rr(68, 128, 24, 12, (120, 176, 112)); rr(70, 130, 20, 1, (160, 208, 144)); rr(70, 134, 20, 1, (160, 208, 144))  # doormat
     up(W).quantize(128, dither=Image.Dither.NONE).save(os.path.join(OUT, 'room.png'), optimize=True); W, D = W0, D0
 def signs():
-    '''Twelve pixel drawings of what a project is: gear, web, python, phone, robot, book, chart, terminal, app, game, note.'''
+    '''Twelve pixel drawings of what a project is: gear, web, python, phone, robot, book, chart, terminal, app, game, note, and Muse's own.'''
     global W, D
-    W0, D0 = W, D; W = Image.new('RGB', (12*11, 12), (248,248,248)); D = ImageDraw.Draw(W); b, r, g, y, p, k = (72,128,224), (224,80,72), (72,168,88), (240,184,48), (160,104,208), (56,56,72)
+    W0, D0 = W, D; W = Image.new('RGB', (12*12, 12), (248,248,248)); D = ImageDraw.Draw(W); b, r, g, y, p, k = (72,128,224), (224,80,72), (72,168,88), (240,184,48), (160,104,208), (56,56,72)
     D.ellipse((2,2,9,9), fill=(120,128,152)); [rr(x, yy, 2, 2, (120,128,152)) for x, yy in ((5,0),(5,10),(0,5),(10,5),(2,2),(8,2),(2,8),(8,8))]; rr(5, 5, 2, 2, (248,248,248))
     D.ellipse((13,1,22,10), fill=b); D.ellipse((16,1,19,10), outline=(200,224,255)); rr(13, 5, 10, 1, (200,224,255)); rr(14, 3, 3, 2, g); rr(18, 7, 3, 2, g)
     rr(27, 1, 6, 5, b); rr(25, 4, 6, 4, b); rr(29, 6, 6, 4, y); rr(27, 7, 6, 4, y); rr(28, 2, 1, 1, (255,255,255)); rr(31, 9, 1, 1, (255,255,255))
@@ -202,6 +204,7 @@ def signs():
     D.rounded_rectangle((97,1,106,10), 2, fill=b); D.polygon(((101,3),(104,8),(99,8)), fill=(255,255,255))
     D.rounded_rectangle((108,3,119,9), 3, fill=p); rr(110, 5, 3, 1, (255,255,255)); rr(111, 4, 1, 3, (255,255,255)); rr(115, 4, 1, 1, y); rr(117, 6, 1, 1, y)
     rr(123, 1, 1, 8, k); rr(129, 1, 1, 7, k); rr(123, 1, 7, 2, k); rr(121, 8, 3, 2, p); rr(127, 7, 3, 2, (72,176,176))
+    m = Image.open(os.path.join(ART, 'muse-sign.png')).convert('RGBA'); W.paste(m, (132, 0), m)
     up(W).save(os.path.join(OUT, 'signs.png'), optimize=True); W, D = W0, D0
 def icon():
     im = Image.new('RGBA', (32, 32)); d = ImageDraw.Draw(im); d.rounded_rectangle((1, 1, 30, 30), 7, fill=GR + (255,)); d.rectangle((1, 22, 30, 25), fill=DIRT + (255,))

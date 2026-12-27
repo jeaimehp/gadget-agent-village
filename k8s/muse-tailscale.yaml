@@ -1,0 +1,20 @@
+# Optional: gives the Muse app a private HTTPS address, https://village.YOUR-TAILNET.ts.net/muse, and nothing else on the server.
+# Needs the Tailscale Kubernetes operator, with MagicDNS and HTTPS certificates turned on in Tailscale's DNS settings.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: village-muse
+  namespace: village
+spec:
+  ingressClassName: tailscale
+  rules:
+    - http:
+        paths:
+          - path: /muse
+            pathType: Prefix
+            backend:
+              service:
+                name: village
+                port: {number: 8788}
+  tls:
+    - hosts: [village]

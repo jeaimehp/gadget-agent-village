@@ -3,12 +3,13 @@
 Start here to continue the project, whether you're me or Claude.
 
 ## Where it stands
-**Working, December 23, 2026.** The village runs on the Palm Pre Plus over Wi-Fi with live Claude Code status, house interiors, project signs and permission buttons.
+**Working, December 23, 2026.** Since December 27 the phone's server runs on my home Kubernetes cluster, and the Mac reports to it. The village runs on the Palm Pre Plus over Wi-Fi with live Claude Code status, house interiors, project signs and permission buttons.
 
 ## Check on it
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
 node --test test/state.test.js       # 16 tests
+node --test test/village.test.js     # 4 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
@@ -30,7 +31,12 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - `~/.claude/settings.json`: the hooks. The installer leaves a `.before-village-...` backup beside it.
 - The phone backup and the Palm SDK sit in the folder above this one. The backup is personal, so keep it out of here.
 
+## Two ways to run it
+- **On the Mac only:** `server/server.js` does everything.
+- **With a server elsewhere** (`remote` in the config): the phone talks to `server/village.js`, and `server/server.js` reports to it through `server/uplink.js`. Setup is in the README. My cluster's private repo holds its own copy of `village.js`, so copy it over after changing it here. The approve key never goes there.
+
 ## Things that bit us
+- **macOS blocks Node from the home network** ("no route to host"), but not Apple's `curl`. The reporter uses curl for that reason.
 - **webOS 1.4.5 ignores web fonts.** The lettering is a picture (`letters.png`).
 - **No WebSockets.** The app asks once a second instead.
 - **Apps can't read `/tmp`.** Over USB, messages go through an app relaunch, which needs no files.
@@ -39,6 +45,8 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - **The webcam sees a white screen** on auto exposure. For good photos, set the phone's brightness to 10 (normal is 40), set the webcam's exposure and gain by hand, and combine a dark shot of the screen with a brighter one of the phone.
 
 ## Not done yet
+- [ ] Muse: her entrance, character and house work. Waiting for her first report from her side.
+- [ ] Homelab server: a node going down, and a server restart.
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
 - [ ] Confirm the Mac's own permission question stays up while the phone is asking.
 - [ ] **Codex:** open `codex`, type `/hooks` and OK the village hooks, then check it moves in. Not tested with a real session.

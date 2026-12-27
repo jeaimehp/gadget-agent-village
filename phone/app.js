@@ -12,7 +12,7 @@
     var z = big ? 16 : 8, i, k; t = String(t); if (!align) x -= Math.floor(t.length * z / 2);
     for (i = 0; i < t.length; i++) { k = t.charCodeAt(i) - 32; if (k > 0 && k < 95) c.drawImage(abc, k * z, big ? 24 + color * 16 : color * 8, z, z, x + i * z, y, z, z); }
   }
-  var signs = new Image(), KIND = ['gear', 'web', 'python', 'phone', 'robot', 'book', 'chart', 'term', 'app', 'game', 'note']; signs.src = 'img/signs.png';
+  var signs = new Image(), KIND = ['gear', 'web', 'python', 'phone', 'robot', 'book', 'chart', 'term', 'app', 'game', 'note', 'muse']; signs.src = 'img/signs.png';
   function sign(c, who, x, y) { // a white plate with the project's favicon, or a drawing of what it is
     c.fillStyle = '#2b1f26'; c.fillRect(x - 15, y, 30, 28); c.fillStyle = '#f8f8f8'; c.fillRect(x - 13, y + 2, 26, 24);
     if (who.pic && who.pic.complete && who.pic.width) c.drawImage(who.pic, x - 11, y + 3, 22, 22); else { var k = 0, i; for (i = 0; i < KIND.length; i++) if (KIND[i] == who.i) k = i; c.drawImage(signs, k * 24, 0, 24, 24, x - 12, y + 2, 24, 24); }
@@ -29,7 +29,7 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  var GUEST = { opencode: [9, 'OpenCode'], codex: [10, 'Codex'], muse: [11, 'Muse Code'], agy: [12, 'Antigravity'] };
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [10, 'Codex'], muse: [11, 'Muse Code'], agy: [12, 'Antigravity'], museapp: [17, 'Muse, from the cloud'] };
   function helperRow(n, w) { return GUEST[w] ? GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
@@ -136,6 +136,7 @@
   function look() {
     var r = room, x, done = false; if (!r) return; function next() { setTimeout(function () { if (room === r) look(); }, 2000); }
     if (demo) { furnish(r, VILLAGE_DEMO.house(r.id, VILLAGE_DEMO(demoAt ? +demoAt : (+new Date() - t00) / 1000))); return next(); }
+    if (r.id == 'museapp') { x = chars[r.id]; furnish(r, x ? { w: x.w, n: x.n, goal: 'Lives in the cloud and helps with everyday things', now: 'She only shares what kind of work it is.', s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
     if (!C.urls || !C.approveKey) return leave();
     x = new XMLHttpRequest(); function end(d) { if (done) return; done = true; furnish(r, d); next(); } setTimeout(function () { end(null); }, 4000);
     x.onreadystatechange = function () { if (x.readyState != 4 || done) return; var d = null; if (x.status == 200) try { d = VILLAGE_SIGN.open(C.approveKey, JSON.parse(x.responseText)); } catch (e) {} end(d); };
@@ -192,7 +193,7 @@
     for (i = 0; i < labels.length; i++) { c = labels[i]; bubble((c.x - camX) * 2, c.y * 2 - 36 - ((frame >> 1) & 1) * 4, c.s == 'error' ? 'x' : c.a == 'permission' ? '!' : '?', c.s == 'error' ? '#f0a59c' : c.a == 'permission' ? '#ffd65c' : '#fff'); }
     if (labels.length && labels[0].s == 'ask' && (frame >> 3) & 1) { g.strokeStyle = '#f2b632'; g.lineWidth = 8; g.strokeRect(4, 4, 312, 412); }
     if (crowd) { g.fillStyle = '#2b1f26'; g.fillRect(250, 6, 64, 20); text(g, '+' + crowd + ' more', 282, 12, 0, 1); }
-    if (!demo) { i = now - lastOk > 10000; $('off').style.display = i ? 'block' : 'none'; if (i) { $('bar').className = ''; write('say', [['Mac offline', 2, 0, 1, 0, -1]]); write('offc', [[everOk ? 'Lost your Mac' : 'Finding your Mac', 156, 4, 1, 1], [C.urls ? 'Is it awake and on this network?' : 'No address yet: run deploy.sh', 156, 34, 0, 1]]); } }
+    if (!demo) { i = now - lastOk > 10000; $('off').style.display = i ? 'block' : 'none'; if (i) { $('bar').className = ''; write('say', [[C.remote ? 'Village offline' : 'Mac offline', 2, 0, 1, 0, -1]]); write('offc', [[C.remote ? (everOk ? 'Lost the server' : 'Finding the server') : everOk ? 'Lost your Mac' : 'Finding your Mac', 156, 4, 1, 1], [C.urls ? (C.remote ? 'Is the cluster up?' : 'Is it awake and on this network?') : 'No address yet: run deploy.sh', 156, 34, 0, 1]]); } }
     if (cardId && (now > cardUntil || !chars[cardId])) { cardId = null; $('card').style.display = 'none'; }
     if (now - fpsT > 60000) { if (P) console.error('VILLAGE fps=' + Math.round(fpsN * 10000 / (now - fpsT)) / 10 + ' agents=' + order.length + ' online=' + (now - lastOk < 10000)); fpsN = 0; fpsT = now; }
     setTimeout(draw, Math.max(10, 83 - (+new Date() - now)));   // about 12 pictures a second: right for pixel art, easy on the battery
