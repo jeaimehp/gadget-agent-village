@@ -26,7 +26,7 @@ export default {
     async function on(e) {
       const d = e.data || {}, id = d.sessionID || (d.form && d.form.sessionID) || (d.info && d.info.sessionID); if (!id) return;
       if (e.location ? e.location.directory !== here : !known.has(id)) return; // another folder's copy of this plugin has it
-      const o = await origin(id), say = (name, more) => send(Object.assign({ hook_event_name: name, cwd: here }, o, more));
+      const o = await origin(id), say = (name, more) => send(Object.assign({ hook_event_name: name, cwd: here, pid: process.pid }, o, more));
       switch (e.type) {
         case 'session.inbox.enqueued': if (o.agent_id) say('SubagentStart'); else if (d.item && d.item.type === 'user') say('UserPromptSubmit', { prompt: String(d.item.payload && d.item.payload.text || '').replace(/^"([\s\S]*)"$/, '$1') }); break;
         case 'session.step.started': { const m = d.model || {}; if (!models.has(m.providerID)) models.set(m.providerID, isLocal(m.providerID)); say('Thinking', o.agent_id ? {} : { model: m.id, local: models.get(m.providerID) }); break; }

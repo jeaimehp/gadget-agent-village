@@ -61,12 +61,13 @@ Claude isn't the only one who works here. These can move in too, each with its o
 |---|---|---|
 | **OpenCode** | A little terminal with an antenna | Shows which model it's using. Mine runs Qwen4 on a computer at home, so its house says "at home." |
 | **OpenCode with Qwen** | Three blue bars with a face, after the Qwen logo | Shows up by itself when OpenCode is using a Qwen model. |
-| **Codex** | A cloud with `>_` for eyes | Codex skips new hooks until you OK them. Open `codex` and type `/hooks`. |
-| **Antigravity** | An astronaut who never touches the ground | It can't tell the village when it's waiting for permission. |
+| **Codex** (from ChatGPT) | A puffy lavender and blue cloud with `>_` for a face | Codex skips new hooks until you OK them. Open `codex` and type `/hooks`. Regular ChatGPT chats don't show up. |
+| **Antigravity** | A rainbow arch, after its logo, that never touches the ground | It can't tell the village when it's waiting for permission. |
+| **Cursor's agent** | A dark cube with the logo's white arrow for a face | The older version can't say when it's waiting for permission. The new one, Grok Build, should, but I haven't tried it with the real thing yet. |
 | **Muse Code** | A singer with a gold laurel wreath | This is Meta's coding tool, not the Muse app. Built from its docs. I haven't tried it with the real thing yet. |
 
 ```bash
-node hooks/install-others.js opencode codex agy muse     # only the ones you use
+node hooks/install-others.js opencode codex agy cursor muse     # only the ones you use
 node hooks/install-others.js --remove codex
 ```
 
@@ -89,7 +90,7 @@ Authorization: Bearer <her key>
 
 `state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else. My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
 
-![The neighbors: a terminal, a cloud, a blue singer, an astronaut, and Qwen in blue](docs/images/neighbors.png)
+![The neighbors: a terminal, a blue cloud, a blue singer, a rainbow arch, Qwen in blue, and a dark cube](docs/images/neighbors.png)
 
 <sub>I drew these characters for this project. They aren't official mascots.</sub>
 
@@ -266,7 +267,7 @@ tools/duet.js "Trip plan" remove
 - Claude Code sessions in the cloud don't show up. Only the ones on this Mac do.
 - A session that was already open when you add the hooks shows up the next time it does something.
 - If a session goes 20 minutes without a peep it "went quiet", and after 3 hours it leaves the village.
-- "Has a question" also covers replies that end in a question mark. It's a guess, but a handy one.
+- "Has a question" also covers replies that end in a question mark. It's a guess, but a handy one. Polite sign-offs like "What would you like to do?" don't count.
 - The Pre draws about 10 pictures a second. Fine for pixel art.
 - An always-on phone is an always-charging phone. If that old battery starts to swell, stop using it.
 
@@ -281,6 +282,7 @@ tools/duet.js "Trip plan" remove
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
 | `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
 | `docs/` | The website |
+| `.claude/skills/` | A skill that lets Claude Code add new agents. Open it here and ask |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |
 
 All the art is drawn by `tools/make_art.py`. No image editor and no borrowed sprites. The one exception is Muse, who drew herself.

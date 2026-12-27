@@ -1,0 +1,10 @@
+{
+  "colors": {"p": "#c0b4ff", "q": "#a0acff", "b": "#7898ff", "c": "#5c74ff", "i": "#4450f8", "eye": "#ffffff"},
+  "face": "prompt",
+  "arms": ["b", "b"],
+  "legs": ["i", "i"],
+  "shoulder": 6,
+  "big": ["...pppp.......", "..pppppp.ppp..", ".ppppppppppppp", ".qqLqqqqRqqqqq", "qqqqqqqqqqqqq.", "bbbbbbbbbbbbb.", "bbbbbbbbbbbbbb", ".bbbbbbbbbbbbb", ".ccccccccccccc", "cccccccccccccc", "iiiiiiiiiiiii.", ".iiii.iiiiii.."],
+  "small": ["..ppp.....", ".pppppppp.", "qqLqqRqqqq", "bbbbbbbbbb", "bbbbbbbbbb", ".ccccccccc", "ciiiiiiii.", "..iii.ii.."],
+  "smallShoulder": 4
+}

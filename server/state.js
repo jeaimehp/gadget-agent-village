@@ -15,7 +15,11 @@ const ASKING = { AskUserQuestion: 1, ExitPlanMode: 1 };
 const hash = s => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 8);
 const clean = (s, n) => String(s || '').replace(/[^\w .+-]/g, '').slice(0, n);
 const activity = t => TOOLS[t] || (/chrome|browser|web|fetch|search/i.test(t || '') ? 'web' : 'tool');
-const endsWithQuestion = m => typeof m === 'string' && /\?["')*_\s]*$/.test(m.trim());
+// "What would you like to do?" is good manners, not a question that's holding anything up.
+const OFFER = /^(so,? |now,? |and )?(how (can|may|could) i (help|assist)( you)?( out)?( today| with (that|this|anything|something))?|what (can|may|could) i (do for|help) you( with)?( today)?|what would you like( me)? to (do|work on|build|tackle|start with)( next| today| first)?|what('s| is) next|what('s| is) on your mind|what are (we|you) working on( today)?|((is|was) there )?anything else( (i can|you('d| would) like|you need).*)?|(do you )?need anything else)$/i;
+const endsWithQuestion = m => typeof m === 'string' && /\?["')*_\s]*$/.test(m.trim()) && !OFFER.test(m.replace(/\u2019/g, "'").trim().replace(/[?"')*_\s]+$/, '').split(/[.!?:\n]\s*/).pop().replace(/^[^a-z]+/i, ''));
+// The agent's program is gone, so nobody is waiting on an answer any more.
+const gone = pid => { try { process.kill(pid, 0); return false; } catch (e) { return e.code === 'ESRCH'; } };
 
 // OpenCode dresses for the model it's using.
 const look = s => s.w === 'opencode' && /qwen/i.test(s.m || '') ? 'qwen' : s.w;
@@ -37,7 +41,7 @@ class World {
     let s = this.sessions.get(id);
     if (!s) { s = { id, s: 'idle', a: 'rest', since: t, seen: t, helpers: new Map() }; this.sessions.set(id, s); }
     if (typeof e.cwd === 'string' && !s.n) s.dir = e.cwd, s.n = clean(path.basename(e.cwd), 24) || 'home';
-    if (e.who) s.w = e.who; if (typeof e.model === 'string' && e.who && !e.agent_id) { s.m = clean(e.model, 24); s.local = e.local === true; }
+    if (e.who) s.w = e.who; if (e.who && Number.isInteger(e.pid) && e.pid > 1) s.pid = e.pid; if (typeof e.model === 'string' && e.who && !e.agent_id) { s.m = clean(e.model, 24); s.local = e.local === true; }
     s.seen = t; if (typeof e.transcript_path === 'string') s.file = e.transcript_path;
     let who = s;
     if (typeof e.agent_id === 'string' && name !== 'SubagentStop') {
@@ -87,6 +91,7 @@ class World {
     const t = this.now();
     for (const [id, s] of this.sessions) {
       if (t - s.seen > (s.w && s.s === 'idle' ? LIMITS.guest : LIMITS.session)) { this.sessions.delete(id); continue; }
+      if (s.pid && s.s !== 'idle' && s.s !== 'done' && gone(s.pid)) { s.helpers.clear(); s.s = 'idle'; s.a = 'rest'; s.since = t; }
       for (const [h, x] of s.helpers) if (t - x.seen > LIMITS.helper) s.helpers.delete(h);
       if (s.s === 'work' && !s.helpers.size && t - s.seen > LIMITS.quiet) { s.s = 'quiet'; s.since = s.seen; }
       if (s.s === 'done' && t - s.since > LIMITS.doze) { s.s = 'idle'; s.since += LIMITS.doze; }

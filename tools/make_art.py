@@ -117,13 +117,17 @@ ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,
     dict(small=True, body=H, hat=('hard', (248, 200, 72, 255))),     # everyone else
     dict(body=(140, 118, 220, 255), duet=True)] + [                  # Claude Duet
     dict(body=c, guest=g, small=sm) for sm in (False, True) for g, c in (('opencode', (136,144,164,255)), ('codex', (226,234,252,255)), ('muse', (72,128,240,255)), ('agy', (236,240,248,255)))]  # visitors, then their helpers
+# New characters: a PNG in tools/art, 220 wide (11 poses of 20x20) and 40 tall (the agent, then its helper). They start at row 20, two rows each.
+STRIPS = ['codex-sprite.png', 'agy-sprite.png', 'cursor-sprite.png']
 def sprites():
-    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 60))
+    at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 60 + 40 * len(STRIPS)))
     for j, kw in enumerate(ROWS):
         for i, f in enumerate(FRAMES): at.paste(critter(f, **kw), (20 * i, 20 * j))
     at.paste(Image.open(os.path.join(ART, 'muse-sprite.png')).convert('RGBA'), (0, 20 * len(ROWS)))   # Muse drew herself
     for j, small in ((1, False), (2, True)):
         for i, f in enumerate(FRAMES): at.paste(qwen(f, small), (20 * i, 20 * (len(ROWS) + j)))
+    for j, name in enumerate(STRIPS):
+        im = Image.open(os.path.join(ART, name)).convert('RGBA'); assert im.size == (220, 40), name + ' must be 220x40'; at.paste(im, (0, 20 * (len(ROWS) + 3 + 2 * j)))
     up(at).save(os.path.join(OUT, 'sprites.png'), optimize=True)
 
 # ---------- the village: 320x220, two screens side by side, in the spirit of handheld monster RPGs ----------

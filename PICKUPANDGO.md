@@ -8,7 +8,7 @@ Start here to continue the project, whether you're me or Claude.
 ## Check on it
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
-node --test test/state.test.js       # 17 tests
+node --test test/state.test.js       # 21 tests
 node --test test/village.test.js     # 5 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
@@ -35,7 +35,12 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - **On the Mac only:** `server/server.js` does everything.
 - **With a server elsewhere** (`remote` in the config): the phone talks to `server/village.js`, and `server/server.js` reports to it through `server/uplink.js`. Setup is in the README. My cluster's private repo holds its own copy of `village.js`, so copy it over after changing it here. The approve key never goes there.
 
+## Adding an agent
+The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. `check.js` there runs every test and check at once.
+
 ## Things that bit us
+- **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
+- **The project folder must be named `claude-palmpre-gadget`.** The installers recognize their own hooks by it.
 - **macOS blocks Node from the home network** ("no route to host"), but not Apple's `curl`. The reporter uses curl for that reason.
 - **webOS 1.4.5 ignores web fonts.** The lettering is a picture (`letters.png`).
 - **No WebSockets.** The app asks once a second instead.
@@ -45,6 +50,7 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - **The webcam sees a white screen** on auto exposure. For good photos, set the phone's brightness to 10 (normal is 40), set the webcam's exposure and gain by hand, and combine a dark shot of the screen with a brighter one of the phone.
 
 ## Not done yet
+- [ ] Cursor's new terminal version, Grok Build: its hooks are done from its guide, but it needs a sign-in before a real try. Same for the end of a turn in the older version.
 - [ ] Muse: her entrance, character and house work. Waiting for her first report from her side.
 - [ ] Homelab server: a node going down, and a server restart.
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.

@@ -121,3 +121,35 @@ test('a long request comes in pages and can be approved', () => {
   const d = new Desk('ab'.repeat(32)), command = Array.from({ length: 70 }, (_, i) => 'line ' + i).join('\n'); let got; d.ask({ tool_name: 'Bash', tool_input: { command } }, 'x', v => { got = v; }); const n = d.next(), o = phone.open(d.key, n);
   assert.deepEqual([o.text, o.full, o.pages], ['command: ' + command, false, 3]); assert.equal(d.answer(n.id, 'allow', phone.answer(d.key, n.id, 'allow')), true); assert.equal(got, 'allow');
 });
+test('a polite sign-off is not a question', () => {
+  const { endsWithQuestion: q } = require('../server/state');
+  for (const m of ["Yes, I'm here and working! \u{1F44B}\n\nI'm ready to help. What would you like to do?", 'Hi! How can I help you today?', 'Done. Anything else?', 'All set. Is there anything else you need?', 'Great. **What\u2019s next?**']) assert.equal(q(m), false, m);
+  for (const m of ['All tests pass. Want me to push it?', 'Which one would you like me to use?', 'What would you like to do about the failing test?', 'How can I help the test find Chrome?', 'Should I delete it?']) assert.equal(q(m), true, m);
+});
+test('closing OpenCode clears a question it left behind', () => {
+  const { spawnSync } = require('child_process'), dead = spawnSync(process.execPath, ['-e', '']).pid, s = pid => { const w = new World(); w.event({ who: 'opencode', pid, session_id: 'o', cwd: '/a/app', hook_event_name: 'Elicitation' }); return w.view().agents[0].s; };
+  assert.equal(s(process.pid), 'ask'); assert.equal(s(dead), 'idle'); assert.equal(s(undefined), 'ask');
+});
+test('Cursor lives here too, old version and new, and never as a Claude', () => {
+  const { translate, isCursor } = require('../server/others'), r = rig(), all = () => r.get(), T = '/p/agent-transcripts/';
+  // the older version, in the shapes a real run sent
+  const c = (id, n, m, tr) => r.w.event(translate('cursor', Object.assign({ conversation_id: id, session_id: id, generation_id: 'g', model: 'default', cursor_version: '2026', workspace_roots: ['/a/shop'], user_email: 'someone@example.com', transcript_path: tr || null, hook_event_name: n }, m)));
+  c('P', 'sessionStart'); c('P', 'afterAgentThought', { text: 'hidden thought' }); assert.deepEqual([all().length, all()[0].w, all()[0].n, all()[0].s], [1, 'cursor', 'shop', 'work']);
+  c('P', 'postToolUse', { tool_name: 'Read', tool_input: { file_path: '/a/shop/note.txt' } }); assert.equal(all()[0].a, 'read');
+  c('K', 'afterAgentThought', { text: 'x' }); assert.equal(all().length, 1, 'a helper that has not said whose it is gets no house');
+  c('K', 'postToolUse', { tool_name: 'Shell', tool_input: { command: 'wc' } }, T + 'P/subagents/K.jsonl'); assert.deepEqual([all().length, all()[1].k, all()[1].w, all()[1].a], [2, 'helper', 'cursor', 'run']);
+  c('P', 'postToolUse', { tool_name: 'Task', tool_input: { description: 'Count' } }, T + 'P/P.jsonl'); assert.equal(all().length, 1);
+  c('P', 'afterAgentResponse', { text: 'Want me to go on?' }); c('P', 'stop', { status: 'completed' }); assert.equal(all()[0].s, 'ask'); assert.ok(!JSON.stringify([all(), r.w.house(all()[0].id)]).match(/example\.com|hidden/));
+  c('P', 'beforeSubmitPrompt', { prompt: 'Yes, please finish the whole shop page' }); c('P', 'sessionStart'); assert.equal(all()[0].s, 'work'); c('P', 'stop', { status: 'aborted' }); assert.equal(all()[0].s, 'idle'); c('P', 'sessionEnd'); assert.equal(all().length, 0);
+  // Grok Build, in the shapes its guide describes, arriving through Claude Code's hooks
+  const g = (n, m) => { const e = Object.assign({ hookEventName: 'x', hook_event_name: n, sessionId: 'G', session_id: 'G', cwd: '/a/moon' }, m); assert.ok(isCursor(e)); r.w.event(translate('cursor', e)); };
+  g('UserPromptSubmit', { prompt: 'Build the moon page for me please' }); g('PreToolUse', { tool_name: 'run_terminal_command', tool_input: { command: 'ls' } }); assert.deepEqual([all()[0].w, all()[0].a], ['cursor', 'run']);
+  g('Notification', { notification_type: 'permission_prompt' }); assert.deepEqual([all()[0].s, all()[0].a], ['ask', 'permission']); g('StopCancelled', { subagentType: 'explore' }); assert.equal(all()[0].s, 'ask'); g('StopCancelled'); assert.equal(all()[0].s, 'idle');
+  assert.equal(isCursor({ session_id: 'c', hook_event_name: 'Stop' }), false); assert.equal(isCursor(null), false);
+});
+test('Cursor hooks are added once, leave others alone and never use one that can block', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'c-')), f = path.join(d, '.cursor/hooks.json'), g = path.join(d, '.grok/hooks/claude-village.json'), run = (...a) => require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../hooks/install-others.js'), ...a], { env: { PATH: process.env.PATH, VILLAGE_HOME: d } }), rd = () => JSON.parse(fs.readFileSync(f));
+  const before = { version: 1, hooks: { stop: [{ command: 'mine' }] } }; fs.mkdirSync(path.dirname(f)); fs.mkdirSync(path.join(d, '.grok')); fs.writeFileSync(f, JSON.stringify(before));
+  run('cursor'); run('cursor'); assert.equal(rd().hooks.stop.length, 2); assert.equal(rd().hooks.postToolUse.length, 1); for (const n of ['preToolUse', 'subagentStart', 'beforeShellExecution', 'beforeReadFile']) assert.ok(!rd().hooks[n], n); assert.ok(fs.existsSync(g));
+  run('--remove', 'cursor'); assert.deepEqual(rd(), before); assert.ok(!fs.existsSync(g));
+});

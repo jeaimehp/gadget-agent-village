@@ -1,0 +1,11 @@
+{
+  "colors": {"r": "#f05848", "o": "#f89038", "y": "#f8c838", "g": "#48b868", "t": "#38a0c8", "b": "#4880f0", "eye": "#ffffff"},
+  "float": true,
+  "arms": ["y", "y"],
+  "legs": ["b", "b"],
+  "shoulder": 6,
+  "big": ["......rr......", ".....rrrr.....", "....rrrrrr....", "....oooooo....", "...oLoooRoo...", "...yyyyyyyy...", "...yyyyyyyy...", "..gggggggggg..", "..gggg..gggg..", ".tttt....tttt.", "bbbb......bbbb", "bbb........bbb"],
+  "small": ["....rr....", "...rrrr...", "..oooooo..", "..oLooRo..", "..yyyyyy..", ".gggggggg.", ".tt....tt.", "bb......bb"],
+  "smallShoulder": 4,
+  "tuckArms": true
+}

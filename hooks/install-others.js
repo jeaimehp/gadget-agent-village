@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-// Adds Codex, OpenCode, Antigravity and Muse Code to the village. Only touches the ones named, and backs up any file it changes.
-//   node hooks/install-others.js codex opencode agy muse
+// Adds Codex, OpenCode, Antigravity, Cursor and Muse Code to the village. Only touches the ones named, and backs up any file it changes.
+//   node hooks/install-others.js codex opencode agy cursor muse
 //   node hooks/install-others.js --remove codex
 const fs = require('fs'), os = require('os'), path = require('path'), home = process.env.VILLAGE_HOME || os.homedir(), xdg = process.env.XDG_CONFIG_HOME || path.join(home, '.config');
 const remove = process.argv.includes('--remove'), names = process.argv.slice(2).filter(a => a !== '--remove'), sh = "'" + path.join(__dirname, 'send-event.sh') + "' ";
@@ -22,6 +22,14 @@ const DO = {
   muse: () => change(path.join(xdg, 'muse', 'settings.json'), (c, there) => { if (!there) c.schema_version = 1; nested(c, 'muse', ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'SubagentStart', 'SubagentStop', 'Stop', 'StopFailure'], {}); }),
   // Antigravity gets no PreToolUse hook: an answer it doesn't like there blocks its tools.
   agy: () => change(path.join(home, '.gemini', 'config', 'hooks.json'), c => { delete c['claude-village']; if (remove) return; const h = ev => [{ type: 'command', command: sh + 'agy ' + ev, timeout: 3 }], v = c['claude-village'] = {}; for (const ev of ['SessionStart', 'PreInvocation', 'Stop']) v[ev] = h(ev); v.PostToolUse = [{ matcher: '*', hooks: h('PostToolUse') }]; }),
+  // Only hooks that can't hold Cursor up: preToolUse and subagentStart block when they get an answer they don't like. Grok Build, its new terminal version,
+  // already reads Claude Code's hooks, so it only needs the one event those don't have.
+  cursor: () => {
+    change(path.join(home, '.cursor', 'hooks.json'), c => { const hooks = c.hooks = c.hooks || {}; if (!c.version) c.version = 1; for (const ev of Object.keys(hooks)) { if (Array.isArray(hooks[ev])) hooks[ev] = hooks[ev].filter(h => !ours(h)); if (!hooks[ev].length) delete hooks[ev]; }
+      if (!remove) for (const ev of ['sessionStart', 'sessionEnd', 'beforeSubmitPrompt', 'postToolUse', 'postToolUseFailure', 'afterAgentThought', 'afterAgentResponse', 'stop']) (hooks[ev] = hooks[ev] || []).push({ command: sh + 'cursor ' + ev, timeout: 3 }); });
+    const f = path.join(home, '.grok', 'hooks', 'claude-village.json'); if (remove) return fs.rmSync(f, { force: true }); if (!fs.existsSync(path.join(home, '.grok'))) return;
+    fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ hooks: { StopCancelled: [{ hooks: [{ type: 'command', command: sh + 'cursor StopCancelled', timeout: 3 }] }] } }, null, 2) + '\n'); console.log('Added ' + f);
+  },
   opencode: () => { const f = path.join(xdg, 'opencode', 'plugins', 'claude-village.js'); if (remove) { fs.rmSync(f, { force: true }); return console.log('Removed ' + f); } fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '// Added by claude-palmpre-gadget. Delete this file to take OpenCode out of the village.\nexport { default } from ' + JSON.stringify(path.join(__dirname, 'opencode-village.js')) + ';\n'); console.log('Added ' + f); }
 };
 if (!names.length || names.some(n => !DO[n])) { console.log('Name one or more: ' + Object.keys(DO).join(' ')); process.exit(1); }
