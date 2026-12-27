@@ -30,3 +30,9 @@ test('the browser page knows the same agents and signs as the phone', () => {
   const fs = require('fs'), path = require('path'), of = (f, n) => new RegExp('(?:var|const|,) ' + n + " = (.*?[}\\]]);").exec(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))[1];
   assert.equal(of('web/app.js', 'GUEST'), of('phone/app.js', 'GUEST')); assert.equal(of('web/app.js', 'KIND'), of('phone/app.js', 'KIND').split(';')[0]);
 });
+test('the hook installers know their own hooks under both project names', () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), top = fs.mkdtempSync(path.join(os.tmpdir(), 'names-')), file = path.join(top, 'settings.json'), env = Object.assign({}, process.env, { CLAUDE_SETTINGS: file, VILLAGE_HOME: top, CODEX_HOME: path.join(top, '.codex') });
+  const run = (name, ...a) => { const d = path.join(top, name, 'hooks'); fs.cpSync(path.join(__dirname, '../hooks'), d, { recursive: true }); execFileSync(process.execPath, [path.join(d, 'install.js'), ...a], { env }); execFileSync(process.execPath, [path.join(d, 'install-others.js'), ...a, 'codex'], { env }); }, read = f => fs.readFileSync(path.join(top, f), 'utf8');
+  run('claude-palmpre-gadget'); run('gadget-agent-village'); for (const f of ['settings.json', '.codex/hooks.json']) { assert.equal(JSON.parse(read(f)).hooks.Stop.length, 1, f); assert.ok(!read(f).includes('claude-palmpre-gadget')); }
+  run('gadget-agent-village', '--remove'); for (const f of ['settings.json', '.codex/hooks.json']) assert.ok(!read(f).includes('send-event'), f); fs.rmSync(top, { recursive: true, force: true });
+});

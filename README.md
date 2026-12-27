@@ -2,7 +2,7 @@
 
 I had an old Palm Pre Plus and a question: could it sit on my desk and show me what Claude Code is doing? Now it does. The phone runs a tiny pixel village, and every Claude agent on my Mac is a little character living in it. They walk to the library to read, the workshop to edit, and the forge to run commands. When one of them needs me, it stops, waves, and puts a big **?** over its head. If it only needs permission, I can tap OK right on the phone.
 
-**Website and playable demo:** [jeaimehpc.com/claude-palmpre-gadget](http://jeaimehpc.com/claude-palmpre-gadget/)
+**Website and playable demo:** [jeaimehpc.com/gadget-agent-village](http://jeaimehpc.com/gadget-agent-village/)
 
 <p align="center">
   <img src="docs/images/village.gif" alt="Animated: agents walking around the village, helpers heading out to work, and one asking a question" width="320">
@@ -159,8 +159,8 @@ Claude Code hooks  ->  village server on the Mac  ->  Wi-Fi  ->  app on the Pre
 6. **Get the code:**
 
 ```bash
-git clone https://github.com/jeaimehp/claude-palmpre-gadget.git
-cd claude-palmpre-gadget
+git clone https://github.com/jeaimehp/gadget-agent-village.git
+cd gadget-agent-village
 ```
 
 Now pick where the village server runs:
@@ -304,7 +304,7 @@ All the art is drawn by `tools/make_art.py`. No image editor and no borrowed spr
 
 ## How it got made
 
-I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/claude-palmpre-gadget/#story).
+I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/gadget-agent-village/#story).
 
 ## Credit
 

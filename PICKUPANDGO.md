@@ -44,11 +44,11 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 
 `web/` is served by the Mac's server at `http://127.0.0.1:8787/`; `tools/web.sh` opens it with its key. The key is made from `approveKey`, but can't approve anything. Files are read on every request, so after editing `web/` just reload; `server/web.js` needs a server restart. `web/town.png` and `web/town.js` come from `tools/make_art.py`. The agent list (`GUEST`) is in both `phone/app.js` and `web/app.js`; a test checks they match. Muse and others who report to the cluster themselves reach the Mac in the cluster's answer to `/push` (`cloud`), so the cluster needs a `server/village.js` that sends it. **The copy running on the cluster also has code for Hermes that isn't in this repo yet (December 27, 2026), so don't overwrite it with this one.**
 
-The village was called Claude Village until December 27, 2026. The app id, login service, log, hook files, repo and web address keep the old name on purpose: renaming them would break what's installed and people's links.
+The village was called Claude Village until December 27, 2026. The repo and web address changed from `claude-palmpre-gadget` to `gadget-agent-village` the same day. The app id, login service, log, hook files and `~/.config/claude-palmpre-gadget` keep their old names on purpose: renaming them would break what's installed.
 
 ## Things that bit us
 - **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
-- **The project folder must be named `claude-palmpre-gadget`.** The installers recognize their own hooks by it.
+- **The project folder must be named `gadget-agent-village` or `claude-palmpre-gadget`** (its name until December 27, 2026, and still the folder on this Mac). The installers recognize their own hooks by it.
 - **macOS blocks Node from the home network** ("no route to host"), but not Apple's `curl`. The reporter uses curl for that reason.
 - **webOS 1.4.5 ignores web fonts.** The lettering is a picture (`letters.png`).
 - **No WebSockets.** The app asks once a second instead.

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Village on a Palm Pre</title>
 <meta name="description" content="An old Palm Pre Plus turned into a desk gadget: a pixel village where every Claude agent is a character.">
-<meta property="og:title" content="Agent Village on a Palm Pre"><meta property="og:description" content="A pixel village on a 2010 phone that shows what my Claude agents are doing."><meta property="og:image" content="http://jeaimehpc.com/claude-palmpre-gadget/images/photo-village.jpg">
+<meta property="og:title" content="Agent Village on a Palm Pre"><meta property="og:description" content="A pixel village on a 2010 phone that shows what my Claude agents are doing."><meta property="og:image" content="http://jeaimehpc.com/gadget-agent-village/images/photo-village.jpg">
 <link rel="icon" href="icon.png">
 <style>
 :root{--grass:#80d078;--leaf:#23614a;--sand:#f7ecc9;--ink:#2b2f45;--blue:#5078b8;--soft:#b8d0f0;--clay:#b9552f;--paper:#fdfdf8}
@@ -23,12 +23,12 @@ footer{background:var(--leaf);color:#fff;padding:34px 0;font-size:.95rem}footer 
 @media(max-width:820px){header .w,ol.story>li{grid-template-columns:1fr}ol.story figure{max-width:300px}section{padding:42px 0}}
 @media(max-width:390px){.pre{transform:scale(.88);transform-origin:top center;margin:0 -20px -50px}}
 </style></head><body>
-<nav><div class="w"><a href="#top">Agent Village</a><a href="#cast">Who's who</a><a href="#how">How it works</a><a href="#build">Build one</a><a href="#story">Story</a><a href="#faq">Questions</a><a href="https://github.com/jeaimehp/claude-palmpre-gadget">GitHub</a></div></nav>
+<nav><div class="w"><a href="#top">Agent Village</a><a href="#cast">Who's who</a><a href="#how">How it works</a><a href="#build">Build one</a><a href="#story">Story</a><a href="#faq">Questions</a><a href="https://github.com/jeaimehp/gadget-agent-village">GitHub</a></div></nav>
 <header id="top"><div class="w"><div>
 <h1>My old Palm Pre has a new job</h1>
 <p>It sits on my desk and shows me what Claude is up to. Every Claude agent on my Mac is a little character in a pixel village. They read at the library, edit in the workshop, and run commands at the forge. When one needs me, it stops and waves, and I can tap OK right on the phone.</p>
 <p>The village on this page is the same code that runs on the phone, playing a made-up day.</p>
-<a class="btn" href="#build">Build one</a><a class="btn alt" href="https://github.com/jeaimehp/claude-palmpre-gadget">See the code</a></div>
+<a class="btn" href="#build">Build one</a><a class="btn alt" href="https://github.com/jeaimehp/gadget-agent-village">See the code</a></div>
 <div><div class="pre"><iframe src="demo/index.html?demo" title="Playable demo of the village"></iframe></div><p class="hint">Tap a house to go inside. Drag sideways to look around. OpenCode, Codex, Antigravity, Cursor and Muse Code can live here too.</p></div></div></header>
 
 <section id="cast"><div class="w"><h2>Who's who</h2>
@@ -53,13 +53,13 @@ footer{background:var(--leaf);color:#fff;padding:34px 0;font-size:.95rem}footer 
 
 <section id="build" class="sand"><div class="w"><h2>Build one</h2>
 <p>You need a Palm Pre Plus, a Mac with Claude Code and Node, Java, and the wonderful <a href="https://github.com/webOSArchive/webOS-SDK-Redux">webOS SDK Redux</a>. Back up the phone first, then turn on Developer Mode by typing <code>webos20090606</code> on the home screen. Then:</p>
-<pre>git clone https://github.com/jeaimehp/claude-palmpre-gadget.git
-cd claude-palmpre-gadget
+<pre>git clone https://github.com/jeaimehp/gadget-agent-village.git
+cd gadget-agent-village
 tools/service.sh install     # the server, now and at every login
 node hooks/install.js        # adds the hooks, after backing up your settings
 tools/deploy.sh              # puts the app on the Pre and opens it</pre>
-<p>That runs everything on your Mac. Have a homelab? The server can live on a Kubernetes cluster instead, which is how mine runs now. The village stays up when the Mac sleeps, and the cluster can't read your goals or approve anything. <a href="https://github.com/jeaimehp/claude-palmpre-gadget#setup-b-the-server-on-a-kubernetes-homelab">Here's how to set that up</a>.</p>
-<p>The <a href="https://github.com/jeaimehp/claude-palmpre-gadget#set-it-up">README has every step</a>, including how to join Wi-Fi without the phone's keyboard and how to remove it all.</p></div></section>
+<p>That runs everything on your Mac. Have a homelab? The server can live on a Kubernetes cluster instead, which is how mine runs now. The village stays up when the Mac sleeps, and the cluster can't read your goals or approve anything. <a href="https://github.com/jeaimehp/gadget-agent-village#setup-b-the-server-on-a-kubernetes-homelab">Here's how to set that up</a>.</p>
+<p>The <a href="https://github.com/jeaimehp/gadget-agent-village#set-it-up">README has every step</a>, including how to join Wi-Fi without the phone's keyboard and how to remove it all.</p></div></section>
 
 <section id="story"><div class="w"><h2>How it went</h2><p>I plugged in the phone, told Claude Code what I wanted, and let it work. Here's the real order of things, including the parts that didn't work the first time.</p><ol class="story">
 <li class="solo"><div><h3>What is this thing?</h3><p>I asked Claude what was plugged into my Mac. It came back with a Palm Pre Plus: 16 GB of storage, webOS 1.4.5.1, and still holding a charge.</p><p>Before touching anything we backed it up, all 3,593 files. The first check passed in under a second, which was too good to be true. It had compared the Mac's memory to itself. The second check read the actual phone, and everything matched.</p></div></li>
@@ -75,6 +75,6 @@ tools/deploy.sh              # puts the app on the Pre and opens it</pre>
 <h3>Is it safe to put a phone this old on my Wi-Fi?</h3><p>Use a network you trust. The status goes over plain HTTP because the phone can't do modern encryption, and anyone already on your network could read the village view. I wouldn't browse the web or sign in to anything on it.</p>
 <h3>Can I answer Claude from the phone?</h3><p>You can say OK or No to a permission request, if you turn that on. For questions that need a real answer, it just tells you to come back to the Mac.</p>
 <h3>What about agents in the cloud?</h3><p>Claude Code sessions in the cloud don't show up, only the ones on the Mac. Muse, Meta's assistant app, can move in if you run the server on a homelab, because she reports for herself.</p>
-<h3>Will another webOS phone work?</h3><p>Maybe. I've only tried the Pre Plus. If you try one, <a href="https://github.com/jeaimehp/claude-palmpre-gadget/issues">let me know</a>.</p></div></section>
+<h3>Will another webOS phone work?</h3><p>Maybe. I've only tried the Pre Plus. If you try one, <a href="https://github.com/jeaimehp/gadget-agent-village/issues">let me know</a>.</p></div></section>
 <footer><div class="w"><p>By <a href="https://github.com/jeaimehp">Je'aime Powell</a>, built with Claude Code. Code is MIT licensed. Thanks to <a href="https://www.webosarchive.org">webOS Archive</a> for keeping these phones useful.</p><p>An unofficial hobby project with fan-art characters. Not made or endorsed by Anthropic, Palm, HP or Nintendo.</p></div></footer>
 </body></html>

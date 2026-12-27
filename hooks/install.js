@@ -10,7 +10,7 @@ const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 
 const remove = process.argv.includes('--remove');
 const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{}';
 const conf = JSON.parse(raw), hooks = conf.hooks || {};
-const ours = h => typeof h.command === 'string' && h.command.includes('claude-palmpre-gadget') && /(send-event|ask-phone)\.sh/.test(h.command);
+const ours = h => typeof h.command === 'string' && /gadget-agent-village|claude-palmpre-gadget/.test(h.command) && /(send-event|ask-phone)\.sh/.test(h.command);
 for (const ev of Object.keys(hooks)) {
   hooks[ev] = hooks[ev].map(g => (g.hooks || []).some(ours) ? Object.assign({}, g, { hooks: g.hooks.filter(h => !ours(h)) }) : g).filter(g => !g.hooks || g.hooks.length);
   if (!hooks[ev].length) delete hooks[ev];

@@ -1,6 +1,6 @@
 ---
 name: add-village-agent
-description: Add a new AI agent to Agent Village, the pixel village on the Palm Pre (claude-palmpre-gadget), with its own character, house label, helpers and live status. Use when the user wants another coding agent, assistant or model to show up in the village or on the Pre, wants one to have its own sprite or icon, or asks why an agent they use isn't in the village.
+description: Add a new AI agent to Agent Village, the pixel village on the Palm Pre (gadget-agent-village), with its own character, house label, helpers and live status. Use when the user wants another coding agent, assistant or model to show up in the village or on the Pre, wants one to have its own sprite or icon, or asks why an agent they use isn't in the village.
 ---
 
 # Add an agent to the village
@@ -78,7 +78,7 @@ Rules for hooks and plugins:
 ## 4. Test it
 
 Add to `test/state.test.js`: its real event shapes giving the right states, and its installer adding, repeating and removing cleanly (`VILLAGE_HOME` points it at a temp folder).
-Then run `bash tools/build-site.sh` and `node .claude/skills/add-village-agent/scripts/check.js`. Fix every FAIL. The project folder must be named `claude-palmpre-gadget`, because the installers find their own hooks by that name.
+Then run `bash tools/build-site.sh` and `node .claude/skills/add-village-agent/scripts/check.js`. Fix every FAIL. The project folder must be named `gadget-agent-village`, because the installers find their own hooks by that name.
 
 ## 5. Move it in
 
