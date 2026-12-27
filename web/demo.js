@@ -12,5 +12,5 @@ const DEMO = (() => {
     }
     return out;
   }
-  return q && { state: () => ({ agents: agents() }), house: id => { const l = agents(), a = l.find(x => x.id === id); return a && Object.assign({}, a, { goal: 'Make ' + a.n + ' nicer to use', now: 'Edit main.js', in: l.filter(x => x.p === id).map(h => Object.assign({ job: 'Look around the project', now: '' }, h)) }); } };
+  return q && { state: () => ({ agents: agents() }), house: id => { const l = agents(), a = l.find(x => x.id === id); return a && Object.assign({}, a, { goal: 'Make ' + a.n + ' nicer to use', now: 'Edit main.js', host: 'my-mac', dir: '~/projects/' + a.n, in: l.filter(x => x.p === id).map(h => Object.assign({ job: 'Look around the project', now: '' }, h)) }); } };
 })();

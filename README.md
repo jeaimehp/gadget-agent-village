@@ -51,7 +51,7 @@ Swipe to see the other side of the village. Tap a character for its details, or 
 
 ## Go inside
 
-Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
+Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**, with the computer it's running on. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
 
 ## The neighbors
 
@@ -107,7 +107,7 @@ bash tools/web.sh
 That opens the live village in this Mac's browser. After the first time, `http://127.0.0.1:8787/` works as a bookmark.
 
 - The village grows as agents arrive: each session gets a house, and new streets appear when the lots run out. It shrinks again when they leave, and adjusts to the size of the window. If it's bigger than the window, drag or scroll.
-- Click a house or a character to go inside. **Who's here** lists everyone, with whoever needs you first. The tab's title tells you when someone is waiting.
+- Click a house or a character to go inside, where you'll also see which computer and folder it's running in. **Who's here** lists everyone, with whoever needs you first. The tab's title tells you when someone is waiting.
 - You can read a waiting permission request here, but you answer it on the Mac or the Pre.
 - It only opens on the Mac that runs the agents. It has its own key, which can't approve anything.
 - To see it with made-up agents, add `?demo` to the address, or `?demo=40` for a crowd.
@@ -255,7 +255,7 @@ docker run -d --name village --restart unless-stopped -p 8788:8788 --env-file vi
 
 **The village view** gets the project folder's name, the kind of agent, its state, the kind of work, and the house's icon. That's it, and there's a test that checks.
 
-**Inside a house**, and when asking permission, the phone needs more: your last request, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
+**Inside a house**, and when asking permission, the phone needs more: your last request, the computer's name and the project's folder, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
 
 - On the Mac, the server only talks to your home network, and only to an app that has your secret key. Only your own Mac can send it events.
 - On a homelab server, every report from your Mac is signed. Keep its port on your home network, and never open it to the internet.

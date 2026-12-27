@@ -136,17 +136,17 @@
   function look() {
     var r = room, x, done = false; if (!r) return; function next() { setTimeout(function () { if (room === r) look(); }, 2000); }
     if (demo) { furnish(r, VILLAGE_DEMO.house(r.id, VILLAGE_DEMO(demoAt ? +demoAt : (+new Date() - t00) / 1000))); return next(); }
-    if (r.id == 'museapp') { x = chars[r.id]; furnish(r, x ? { w: x.w, n: x.n, goal: 'Lives in the cloud and helps with everyday things', now: 'She only shares what kind of work it is.', s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
+    if (r.id == 'museapp') { x = chars[r.id]; furnish(r, x ? { host: 'Meta\'s cloud', w: x.w, n: x.n, goal: 'Lives in the cloud and helps with everyday things', now: 'She only shares what kind of work it is.', s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
     if (!C.urls || !C.approveKey) return leave();
     x = new XMLHttpRequest(); function end(d) { if (done) return; done = true; furnish(r, d); next(); } setTimeout(function () { end(null); }, 4000);
     x.onreadystatechange = function () { if (x.readyState != 4 || done) return; var d = null; if (x.status == 200) try { d = VILLAGE_SIGN.open(C.approveKey, JSON.parse(x.responseText)); } catch (e) {} end(d); };
     try { x.open('GET', C.urls[which % C.urls.length] + '/house?k=' + C.key + '&id=' + r.id + '&_=' + (+new Date()), true); x.send(null); } catch (e) { end(null); }
   }
   function board() { // the notice at the top: who, goal, status
-    var d = room.d, e = $('room'), c, i, g1, n1, k; e.style.display = 'block'; if (!d) return; k = JSON.stringify([d.n, d.goal, d.now, d.s, d.a, Math.floor(d.t / 60), chars[room.id] && chars[room.id].pic && chars[room.id].pic.complete]);
+    var d = room.d, e = $('room'), c, i, g1, n1, k; e.style.display = 'block'; if (!d) return; k = JSON.stringify([d.host, d.n, d.goal, d.now, d.s, d.a, Math.floor(d.t / 60), chars[room.id] && chars[room.id].pic && chars[room.id].pic.complete]);
     if (said.room != k) { said.room = k; c = e.getContext('2d'); c.fillStyle = '#5078b8'; c.fillRect(0, 0, 320, 140); c.fillStyle = '#f8f8f8'; c.fillRect(4, 4, 312, 132);
       if (chars[room.id]) sign(c, chars[room.id], 268, 8); text(c, cut(d.n, 15), 12, 10, 1, 0, -1); text(c, 'x', 292, 10, 1, 2, -1); text(c, 'GOAL', 12, 34, 0, 2, -1); g1 = wrap(d.goal || 'I will know at your next message.', 36, 3); for (i = 0; i < g1.length; i++) text(c, g1[i], 12, 47 + i * 11, 0, 0, -1);
-      text(c, 'STATUS', 12, 85, 0, 2, -1); text(c, cut(does(d).replace('!', '') + (d.s == 'listed' ? '' : ', ' + ago(d.t < 60 ? d.t : Math.floor(d.t / 60) * 60)), 36), 12, 98, 0, 0, -1); n1 = d.now ? wrap(d.now, 36, 2) : []; for (i = 0; i < n1.length; i++) text(c, n1[i], 12, 109 + i * 11, 0, 0, -1); }
+      text(c, 'STATUS', 12, 85, 0, 2, -1); if (d.host) { i = cut('on ' + d.host, 28); text(c, i, 308 - i.length * 8, 85, 0, 2, -1); } text(c, cut(does(d).replace('!', '') + (d.s == 'listed' ? '' : ', ' + ago(d.t < 60 ? d.t : Math.floor(d.t / 60) * 60)), 36), 12, 98, 0, 0, -1); n1 = d.now ? wrap(d.now, 36, 2) : []; for (i = 0; i < n1.length; i++) text(c, n1[i], 12, 109 + i * 11, 0, 0, -1); }
     var p = null, l = d['in']; for (i = 0; i < l.length; i++) if (l[i].id == room.pick) p = l[i];
     if (p) { g1 = wrap(p.job || p.now || 'No details yet', 36, 2); write('say', [[cut(p.n, 18), 2, 0, 1, 0, -1], [p.duet && p.s == 'listed' ? 'Not live' : cut(does(p).replace('!', '') + ', ' + ago(p.t), 36), 2, 18, 0, 0, -1], [g1[0], 2, 28, 0, 2, -1], [g1[1] || '', 2, 38, 0, 2, -1]]); }
     else write('say', [[cut(d.n, 18), 2, 0, 1, 0, -1], [(GUEST[d.w] ? GUEST[d.w][1] : room.id.indexOf('duet') ? 'Claude Code' : 'Claude Duet') + (d.m ? ': ' + cut(d.m, 18) : '') + (d.local ? ' at home' : ''), 2, 18, 0, 2, -1], [l.length ? l.length + (l.length == 1 ? ' helper here. Tap to ask.' : ' helpers here. Tap one.') : 'No helpers here right now', 2, 28, 0, 0, -1], ['Tap the door to go back out', 2, 38, 0, 2, -1]]);

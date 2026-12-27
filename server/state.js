@@ -2,7 +2,7 @@
 // Turns Claude Code hook events into a small, safe picture of who is doing what.
 // view() is the public picture: names, states and kinds of work. house() has the goal and current step, for the encrypted inside view.
 const crypto = require('crypto'), { tidy, isGoal, step, fromLog } = require('./details');
-const path = require('path');
+const path = require('path'), os = require('os');
 
 const MIN = 60 * 1000;
 const LIMITS = { session: 3 * 60 * MIN, guest: 60 * MIN, helper: 45 * MIN, quiet: 20 * MIN, doze: 5 * MIN };
@@ -25,7 +25,7 @@ const gone = pid => { try { process.kill(pid, 0); return false; } catch (e) { re
 const look = s => s.w === 'opencode' && /qwen/i.test(s.m || '') ? 'qwen' : s.w;
 
 class World {
-  constructor(now) { this.now = now || Date.now; this.sessions = new Map(); }
+  constructor(now) { this.now = now || Date.now; this.sessions = new Map(); this.host = os.hostname().replace(/\.local$/, ''); }
 
   set(who, state, act) {
     const t = this.now();
@@ -81,7 +81,8 @@ class World {
   house(id) {
     this.sweep(); const s = this.sessions.get(id); if (!s) return null; const t = this.now(), age = x => Math.max(0, Math.round((t - x.since) / 1000));
     if (!s.goal && s.file) s.goal = fromLog(s.file);
-    return { w: s.w, m: s.m, local: s.local || undefined, n: s.n || 'session', goal: s.goal || '', now: s.now || '', s: s.s, a: s.a, t: age(s), in: [...s.helpers.values()].slice(0, 6).map(h => ({ id: h.id, n: h.n, job: h.job || '', now: h.now || '', s: h.s, a: h.a, t: age(h) })) };
+    const dir = s.dir && (s.dir === os.homedir() || s.dir.startsWith(os.homedir() + '/') ? '~' + s.dir.slice(os.homedir().length) : s.dir);
+    return { host: clean(this.host, 40), dir: dir ? dir.replace(/[^\x20-\x7e]/g, '?').slice(0, 200) : undefined, w: s.w, m: s.m, local: s.local || undefined, n: s.n || 'session', goal: s.goal || '', now: s.now || '', s: s.s, a: s.a, t: age(s), in: [...s.helpers.values()].slice(0, 6).map(h => ({ id: h.id, n: h.n, job: h.job || '', now: h.now || '', s: h.s, a: h.a, t: age(h) })) };
   }
   nameOf(sid) { const s = this.sessions.get(hash(sid)); return s && s.n || 'Claude'; }
   answered(e) { const s = this.sessions.get(hash(e.session_id)), w = s && (e.agent_id ? s.helpers.get(hash(e.agent_id)) : s); if (w && w.s === 'ask') this.set(w, 'work', 'think'); }

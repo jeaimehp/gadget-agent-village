@@ -10,7 +10,7 @@ test('the browser page needs its own key, works only by this Mac\'s own name, an
   for (const h of [{}, { 'X-Village': c.key }, { 'X-Village': c.approveKey }]) for (const d of ['state', 'house?id=s', 'icon?id=s']) assert.equal((await get(p, '/web/' + d, h)).status, 403);
   assert.equal((await get(p, '/web/state', { ...k, Host: 'evil.example' })).status, 404); assert.equal((await get(p, '/', { Host: 'evil.example' })).status, 404);
   for (const f of ['/web/../server/server.js', '/config.js', '/web/app.js', '/constructor']) assert.equal((await get(p, f, k)).status, 404, f);
-  const v = JSON.parse((await get(p, '/web/state', k)).body), a = v.agents[0]; assert.equal(a.n, 'garden'); assert.equal(JSON.parse((await get(p, '/web/house?id=' + a.id, k)).body).goal, 'Paint the fence a nice bright blue'); assert.equal((await get(p, '/web/icon?id=' + a.id, k)).body, 'png');
+  const v = JSON.parse((await get(p, '/web/state', k)).body), a = v.agents[0]; assert.equal(a.n, 'garden'); assert.equal(JSON.parse((await get(p, '/web/house?id=' + a.id, k)).body).goal, 'Paint the fence a nice bright blue'); const h = JSON.parse((await get(p, '/web/house?id=' + a.id, k)).body); assert.equal(h.dir, '/x/garden'); assert.ok(h.host); assert.equal((await get(p, '/web/icon?id=' + a.id, k)).body, 'png');
   assert.equal(JSON.parse((await get(p, '/health')).body).phoneSeenSecondsAgo, null, 'watching from a browser is not the phone'); assert.equal((await get(p, '/answer?k=' + webKey(c) + '&id=x&d=allow&sig=x', k, 'POST')).status, 403);
   s.closeAllConnections(); s.close();
 });

@@ -21,7 +21,7 @@ const isHome = a => isLocal(a) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|1
 const same = (a, b) => { const h = x => crypto.createHash('sha256').update(String(x)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
 
 function create(conf, world) {
-  let lastPhone = 0, changed = () => {}; const awake = conf.remote ? 25000 : 8000, signs = conf.signs || new Signs(); const desk = conf.approveKey ? new Desk(conf.approveKey) : null;
+  if (conf.name) world.host = conf.name; let lastPhone = 0, changed = () => {}; const awake = conf.remote ? 25000 : 8000, signs = conf.signs || new Signs(); const desk = conf.approveKey ? new Desk(conf.approveKey) : null;
   let cloud = { at: 0, list: [] }; const web = require('./web').routes({ conf, world, desk, signs, cloud: () => cloud });
   const server = http.createServer((req, res) => {
     const from = bare(req.socket.remoteAddress), url = new URL(req.url, 'http://x');

@@ -5,6 +5,7 @@ let ground = null;
 const town = pic('town.png'), people = pic('img/sprites.png'), signs = pic('img/signs.png'), roomArt = pic('img/room.png');
 const KIND = ['gear', 'web', 'python', 'phone', 'robot', 'book', 'chart', 'term', 'app', 'game', 'note', 'muse'];
 const GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud'], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25] };
+const FAR = { museapp: "Meta's cloud", hermes: 'The Kubernetes cluster' };   // agents that report to the cluster themselves
 const DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 const RANK = { ask: 5, error: 4, work: 3, done: 2, quiet: 1, idle: 0, listed: -1 }, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; h = Math.imul(h ^ h >>> 15, 0x2c1b3c6d); h = Math.imul(h ^ h >>> 12, 0x297a2d39); return (h ^ h >>> 15) >>> 0; };
@@ -191,7 +192,7 @@ $('who').onclick = () => { const l = $('list'); l.hidden = !l.hidden; $('who').s
 
 // ---------- inside a house ----------
 let inside = null; const SPOT = [[160, 156], [62, 196], [258, 196], [112, 236], [208, 236], [62, 262], [258, 262]], rg = $('room').getContext('2d'), dlg = $('house');
-function enter(id) { inside = { id, d: null, tries: 0 }; for (const e of ['hw', 'hg', 'hs', 'hd']) set($(e), ''); $('hh').replaceChildren(); set($('hn'), id === 'duet' ? 'Claude Duet' : (chars.get(id) || {}).n || ''); set($('hs'), 'Knocking…'); if (!dlg.open) dlg.showModal(); visit(inside); }
+function enter(id) { inside = { id, d: null, tries: 0 }; for (const e of ['hw', 'hg', 'hs', 'hd', 'hr', 'hf']) set($(e), ''); $('hh').replaceChildren(); set($('hn'), id === 'duet' ? 'Claude Duet' : (chars.get(id) || {}).n || ''); set($('hs'), 'Knocking…'); if (!dlg.open) dlg.showModal(); visit(inside); }
 dlg.addEventListener('close', () => { inside = null; }); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 async function visit(me) {
   let d = null; const c = chars.get(me.id);
@@ -200,7 +201,7 @@ async function visit(me) {
 }
 function notice(me, d) {
   const when = x => does(x) + (x.s === 'listed' ? '' : ', ' + ago(x.t < 60 ? x.t : Math.floor(x.t / 60) * 60)); set($('hn'), d.n); set($('hw'), (GUEST[d.w] ? GUEST[d.w][1] : d.cloud ? 'Reports from another computer' : me.id.startsWith('duet') ? 'Claude Duet' : 'Claude Code') + (d.m ? ': ' + d.m : '') + (d.local ? ', running at home' : ''));
-  set($('hg'), d.goal || "I'll know at your next message."); set($('hs'), when(d)); set($('hd'), d.now || ''); const l = d.in || [], ul = $('hh'); set($('hht'), me.id === 'duet' ? 'Projects' : 'Helpers'); const lines = l.length ? l.map(h => h.n + ': ' + when(h) + (h.job || h.now ? '. ' + (h.job || h.now) : '')) : [me.id === 'duet' ? 'No projects listed.' : 'No helpers here right now.'];
+  set($('hg'), d.goal || "I'll know at your next message."); set($('hs'), when(d)); set($('hd'), d.now || ''); set($('hr'), d.host ? d.host + (me.id.startsWith('duet') || DEMO ? '' : ' (this Mac)') : FAR[d.w] || (d.cloud ? 'Another computer' : 'This Mac')); set($('hf'), d.dir ? 'Folder: ' + d.dir : ''); const l = d.in || [], ul = $('hh'); set($('hht'), me.id === 'duet' ? 'Projects' : 'Helpers'); const lines = l.length ? l.map(h => h.n + ': ' + when(h) + (h.job || h.now ? '. ' + (h.job || h.now) : '')) : [me.id === 'duet' ? 'No projects listed.' : 'No helpers here right now.'];
   while (ul.children.length > lines.length) ul.lastChild.remove(); lines.forEach((t, i) => { if (!ul.children[i]) ul.append(document.createElement('li')); set(ul.children[i], t); });
 }
 function drawRoom(now) {
