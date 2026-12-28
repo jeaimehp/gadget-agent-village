@@ -8,7 +8,7 @@ It works with Claude Code, OpenCode, Codex, Antigravity and Cursor's agent. Muse
 
 ## Pages
 
-- [Home page](https://jeaimehpc.com/gadget-agent-village/): a playable demo, the characters, what each sign means, setup commands, the story of how it was made, and common questions
+- [Home page](https://jeaimehpc.com/gadget-agent-village/): a playable demo, the characters, what each sign means, setup commands, the full article on why and how it was made, and common questions
 - [How Agent Village works, in plain words](https://jeaimehpc.com/gadget-agent-village/guide.html): a guide for people who don't write software, with homelab diagrams, privacy, limits and a word list
 
 ## Code

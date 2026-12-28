@@ -95,6 +95,10 @@ th{font-weight:600}
 .pairs>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:2px 24px}
 .pairs h3{margin:0}.pairs p{margin:0}
 
+/* the article */
+.deck{font-size:1.35rem;line-height:1.45}.by{font-weight:600}
+article>figure{margin:14px 0 22px}
+
 /* a road down the page, for things that happen in order */
 .path{list-style:none;padding:0 0 0 100px;margin:1.4em 0;position:relative}
 .path:before{content:"";position:absolute;left:22px;top:0;bottom:0;width:36px;background:url(images/village/path.png) 0 0/36px 96px;image-rendering:pixelated}
@@ -104,13 +108,6 @@ th{font-weight:600}
 
 pre{background:var(--ink);color:#f4f4ee;padding:18px 20px;border-radius:8px;overflow-x:auto;font-size:.95rem;line-height:1.6}
 pre:focus-visible{outline-offset:2px}
-.story{list-style:none;padding:0;margin:0}
-.story>li{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px 40px;padding:0 0 46px}
-.story>li:last-child{padding-bottom:0}
-.story h3{margin:0 0 .35em}
-.story figure{margin:0}
-.story .solo{grid-template-columns:minmax(0,1fr)}
-.story .solo>div{max-width:38rem}
 
 /* the guide */
 .plain{padding-top:52px}
@@ -127,7 +124,7 @@ pre:focus-visible{outline-offset:2px}
 .swipe{display:none}
 .boxes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 1.2em}.boxes h3{margin:0 0 .3em}.boxes p{margin:0}
 .boxes .open{padding:18px 0}
-li{margin-bottom:.35em}.places li,.who li,.path li,.story li,.toc li{margin-bottom:0}.places li{margin-bottom:30px}
+li{margin-bottom:.35em}.places li,.who li,.path li,.toc li{margin-bottom:0}.places li{margin-bottom:30px}
 dt{font-weight:600;margin-top:.9em}dd{margin:0}
 .foot{background:var(--ink);color:#fff;padding:34px 0 26px;font-size:1rem}
 .foot a{color:#fff}.foot p{max-width:46rem}.foot :focus-visible{outline-color:#fff}
@@ -155,7 +152,7 @@ dt{font-weight:600;margin-top:.9em}dd{margin:0}
 @media(max-width:600px){
   .w{padding-left:20px;padding-right:20px}.road .walk:first-child:not(.low){left:44%!important}.scene{padding-left:20px;padding-right:20px}
   .who li{grid-template-columns:minmax(0,1fr);row-gap:12px}.near li{grid-template-columns:80px minmax(0,1fr)}
-  .story>li,.pairs>div{grid-template-columns:minmax(0,1fr)}.story figure{max-width:300px}
+  .pairs>div{grid-template-columns:minmax(0,1fr)}
   .path{padding-left:86px}.path:before{left:14px}.path li>img{left:-88px;width:72px}
   .camp{left:20px}.road .far{display:none}
 }
