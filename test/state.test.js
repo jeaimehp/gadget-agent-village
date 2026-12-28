@@ -35,7 +35,7 @@ test('the public picture never holds private text', () => {
 test('a house knows its goal, step and helpers, and hides keys', () => {
   const r = rig(); r.ev('UserPromptSubmit', { prompt: 'Build the site with token=abc123 and sk-ant-REDACTED please' }); r.ev('UserPromptSubmit', { prompt: 'yes' });
   r.ev('PreToolUse', { tool_name: 'Agent', tool_input: { description: 'Find the tests', subagent_type: 'Explore', prompt: 'long private brief' } }); r.ev('SubagentStart', { agent_id: 'A', agent_type: 'Explore' }); r.ev('PreToolUse', { agent_id: 'A', agent_type: 'Explore', tool_name: 'Read', tool_input: { file_path: '/very/private/place/app.js' } });
-  const h = r.w.house(r.get()[0].id); assert.equal(h.goal, 'Build the site with token=[hidden] and [hidden] please'); assert.equal(h.in[0].job, 'Find the tests'); assert.equal(h.in[0].now, 'Read app.js'); assert.ok(!/very|brief/.test(JSON.stringify(h))); assert.equal(r.w.house('nope'), null);
+  const h = r.w.house(r.get()[0].id); assert.equal(h.goal, 'Build the site with token=[hidden] and [hidden] please'); assert.ok(h.host); assert.match(h.dir, /^[~/]/); assert.equal(h.in[0].job, 'Find the tests'); assert.equal(h.in[0].now, 'Read app.js'); assert.ok(!/very|brief/.test(JSON.stringify(h))); assert.equal(r.w.house('nope'), null);
 });
 test('house details travel encrypted', async () => {
   const conf = { key: 'k1', approveKey: 'ab'.repeat(32), duetList: [{ name: 'Trip', state: 'listed', goal: 'See the coast' }] }, w = new World(), s = create(conf, w); await new Promise(r => s.listen(0, '127.0.0.1', r)); const u = 'http://127.0.0.1:' + s.address().port + '/house?k=';

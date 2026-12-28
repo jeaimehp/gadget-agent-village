@@ -1,8 +1,10 @@
-# Claude Village: a Palm Pre that shows what Claude is up to
+# Agent Village: a Palm Pre that shows what Claude is up to
 
 I had an old Palm Pre Plus and a question: could it sit on my desk and show me what Claude Code is doing? Now it does. The phone runs a tiny pixel village, and every Claude agent on my Mac is a little character living in it. They walk to the library to read, the workshop to edit, and the forge to run commands. When one of them needs me, it stops, waves, and puts a big **?** over its head. If it only needs permission, I can tap OK right on the phone.
 
-**Website and playable demo:** [jeaimehpc.com/claude-palmpre-gadget](http://jeaimehpc.com/claude-palmpre-gadget/)
+**Website and playable demo:** [jeaimehpc.com/gadget-agent-village](http://jeaimehpc.com/gadget-agent-village/)
+
+**New to software?** [The plain-words guide](http://jeaimehpc.com/gadget-agent-village/guide.html) explains how it all works from the beginning.
 
 <p align="center">
   <img src="docs/images/village.gif" alt="Animated: agents walking around the village, helpers heading out to work, and one asking a question" width="320">
@@ -51,7 +53,7 @@ Swipe to see the other side of the village. Tap a character for its details, or 
 
 ## Go inside
 
-Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
+Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**, with the computer it's running on. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
 
 ## The neighbors
 
@@ -89,7 +91,17 @@ Authorization: Bearer <her key>
 {"state": "working", "activity": "web"}
 ```
 
-`state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else. My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
+`state` is `working`, `question`, `done` or `resting`. `activity` is `think`, `read`, `edit`, `run` or `web`. That's all she can send, and her key can't do anything else.
+
+She can do several things at once. For each background task, she adds a `task`: any id she likes, up to 64 letters, numbers, dots, dashes, colons or underscores, the same one every time for that task.
+
+```
+{"state": "working", "activity": "web", "task": "a1"}
+```
+
+Each task gets its own character, "Muse 1," "Muse 2" and so on (or whatever `VILLAGE_MUSE_NAME` says), up to 12. The id is never shown. `done` keeps it around for five minutes, and `resting` removes it right away. A task that hasn't reported for 20 minutes "went quiet," and after an hour it leaves. Without a `task`, she's talking about herself.
+
+My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
 
 ### Hermes Agent
 
@@ -109,6 +121,20 @@ He shows when he's thinking, reading, editing, on the web, running something, wa
 ## The signs on the houses
 
 If the project has its own icon or a website, the house gets that favicon. The Mac looks for an icon file first, then a website in `package.json`, a `CNAME` file, or the GitHub repo's homepage. No icon? It gets a drawing of what kind of project it is: a globe for websites, a robot for hardware, a snake for Python, a book for documents, and so on.
+
+## Open it in a browser
+
+```bash
+bash tools/web.sh
+```
+
+That opens the live village in this Mac's browser. After the first time, `http://127.0.0.1:8787/` works as a bookmark.
+
+- The village grows as agents arrive: each session gets a house, and new streets appear when the lots run out. It shrinks again when they leave, and adjusts to the size of the window. If it's bigger than the window, drag or scroll.
+- Click a house or a character to go inside, where you'll also see which computer and folder it's running in. **Who's here** lists everyone, with whoever needs you first. The tab's title tells you when someone is waiting.
+- You can read a waiting permission request here, but you answer it on the Mac or the Pre.
+- It only opens on the Mac that runs the agents. It has its own key, which can't approve anything.
+- To see it with made-up agents, add `?demo` to the address, or `?demo=40` for a crowd.
 
 ## Say OK from the phone
 
@@ -157,8 +183,8 @@ Claude Code hooks  ->  village server on the Mac  ->  Wi-Fi  ->  app on the Pre
 6. **Get the code:**
 
 ```bash
-git clone https://github.com/jeaimehp/claude-palmpre-gadget.git
-cd claude-palmpre-gadget
+git clone https://github.com/jeaimehp/gadget-agent-village.git
+cd gadget-agent-village
 ```
 
 Now pick where the village server runs:
@@ -184,6 +210,14 @@ Check it with `tools/service.sh status`. `phoneSeenSecondsAgo` should be a small
 If your Mac's address changes, run `tools/deploy.sh` again. If Wi-Fi won't cooperate, run `tools/usb-live.js` and it all goes over the cable.
 
 ### Setup B: the server on a Kubernetes homelab
+
+![How the homelab version fits together: the Mac sends signed updates to an always-on server, and the phone reads from there](docs/images/homelab-overview.svg)
+
+<details><summary>What happens to a permission request</summary>
+
+![A permission request goes from the Mac through the homelab to the phone and back, locked the whole way](docs/images/homelab-permission.svg)
+
+</details>
 
 This is how mine runs. The phone talks to the cluster, and a small reporter stays on your Mac, because that's where Claude is.
 
@@ -253,7 +287,7 @@ docker run -d --name village --restart unless-stopped -p 8788:8788 --env-file vi
 
 **The village view** gets the project folder's name, the kind of agent, its state, the kind of work, and the house's icon. That's it, and there's a test that checks.
 
-**Inside a house**, and when asking permission, the phone needs more: your last request, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
+**Inside a house**, and when asking permission, the phone needs more: your last request, the computer's name and the project's folder, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
 
 - On the Mac, the server only talks to your home network, and only to an app that has your secret key. Only your own Mac can send it events.
 - On a homelab server, every report from your Mac is signed. Keep its port on your home network, and never open it to the internet.
@@ -292,7 +326,8 @@ tools/duet.js "Trip plan" remove
 | `hooks/` | The hook script and its installer |
 | `phone/` | The app that runs on the Pre |
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
-| `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
+| `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) and `node test/web.e2e.js` (the browser village) |
+| `web/` | The browser village. `server/web.js` serves it |
 | `docs/` | The website |
 | `.claude/skills/` | A skill that lets Claude Code add new agents. Open it here and ask |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |
@@ -301,7 +336,7 @@ All the art is drawn by `tools/make_art.py`. No image editor and no borrowed spr
 
 ## How it got made
 
-I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/claude-palmpre-gadget/#story).
+I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/gadget-agent-village/story.html).
 
 ## Credit
 

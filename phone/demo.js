@@ -14,8 +14,8 @@ var VILLAGE_DEMO = (function () {
   var about = { a: ['Build a bot that texts me the weather every morning', 'Compare weather services'], b: ['Give the garden site a new spring page', 'Check the page on a small screen'], c: ['Teach the robot arm to stack blocks', 'Read the servo notes'], d: ['Sort ten years of photos by who is in them', 'Edit sort.py'], e: ['Make the budget app work offline', 'Edit storage.swift'], f: ['Put the family song book in order', 'Edit chapter-2.md'], g: ['Make the moon lander easier to land', 'Run a command'] };
   var jobs = { h1: 'Find where forecasts are parsed', h2: 'Read the weather service docs', h3: 'Plan the morning schedule', h4: 'Run the message tests', h5: 'Find the blurry photos' };
   function house(id, d) { var i, a, me = null, l = []; for (i = 0; i < d.agents.length; i++) { a = d.agents[i]; if (a.id == id) me = a; if (a.p == id) l.push({ id: a.id, n: a.n, job: jobs[a.id], now: '', s: a.s, a: a.a, t: a.t }); }
-    if (id == 'duet' || id == 'duet1') return { n: id == 'duet' ? 'Claude Duet' : 'trip-plan', goal: 'Plan the June road trip', now: 'Not live. You set this status.', s: 'listed', a: 'think', t: 0, 'in': [] };
-    return me && about[id] ? { w: who[id], m: { d: 'qwen4-35b-a3b' }[id], local: id == 'd', n: me.n, goal: about[id][0], now: about[id][1], s: me.s, a: me.a, t: me.t, 'in': l } : null; }
+    if (id == 'duet' || id == 'duet1') return { host: 'the cloud', n: id == 'duet' ? 'Claude Duet' : 'trip-plan', goal: 'Plan the June road trip', now: 'Not live. You set this status.', s: 'listed', a: 'think', t: 0, 'in': [] };
+    return me && about[id] ? { host: 'my-mac', w: who[id], m: { d: 'qwen4-35b-a3b' }[id], local: id == 'd', n: me.n, goal: about[id][0], now: about[id][1], s: me.s, a: me.a, t: me.t, 'in': l } : null; }
   function day_(sec) {
     var t = sec % day, out = [], i, j, p, n;
     for (i = 0; i < plan.length; i++) { p = plan[i]; if (t < p[0] || t >= p[1]) continue; n = p[4]; for (j = 0; j < sess.length; j++) if (sess[j][0] == p[2]) n = sess[j][1];

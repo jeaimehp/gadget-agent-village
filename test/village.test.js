@@ -68,3 +68,13 @@ test('Hermes can only say what he is doing, from several places at once', async 
 test('the Hermes plugin sends states and nothing else', () => {
   const out = require('child_process').spawnSync('python3', [path.join(__dirname, 'hermes_plugin.py')], { encoding: 'utf8', timeout: 20000 }); assert.equal(out.status, 0, out.stdout + out.stderr);
 });
+test('Muse can do several things at once, and each task is a helper', async () => {
+  let t = 1e12; const far = village.create({ key: 'k1', pushKey: PUSH, museKey: 'm1', museName: 'Anna' }, () => t), url = await open(far), say = async b => (await fetch(url + '/muse', { method: 'POST', headers: { Authorization: 'Bearer m1' }, body: JSON.stringify(b) })).status, all = async () => (await (await fetch(url + '/state?k=k1')).json()).agents, brief = async () => (await all()).map(a => [a.n, a.s, a.a].join(' '));
+  assert.equal(await say({ state: 'working', activity: 'web', task: 'fence-secret' }), 204); await say({ state: 'working', activity: 'read', task: 'b' }); await say({ state: 'done' });
+  assert.deepEqual(await brief(), ['Anna done rest', 'Anna 1 work web', 'Anna 2 work read'], 'finishing her reply leaves her tasks working'); const l = await all(); assert.deepEqual([l[1].k, l[1].p, l[1].w], ['helper', 'museapp', 'museapp']); assert.ok(!JSON.stringify(l).includes('fence'));
+  for (const task of ['', 'a b', 5, null, {}, 'x'.repeat(65)]) assert.equal(await say({ state: 'working', task }), 400); assert.equal(await say({ state: 'junk', task: 'a' }), 400);
+  await say({ state: 'done', task: 'fence-secret' }); assert.equal((await all())[1].s, 'done'); t += 6 * 60e3; assert.deepEqual(await brief(), ['Anna idle rest', 'Anna 2 work read']); await say({ state: 'question', task: 'c' }); assert.equal((await brief())[2], 'Anna 1 ask question'); await say({ state: 'resting', task: 'c' }); assert.equal((await all()).length, 2);
+  await say({ state: 'working' }); t += 15 * 60e3; assert.equal((await all())[1].s, 'quiet'); t += 6 * 60e3; assert.equal((await all())[0].s, 'quiet'); await say({ state: 'working', task: 'b' }); assert.deepEqual((await all()).map(a => a.s), ['work', 'work']); t += 61 * 60e3; assert.equal((await all()).length, 1);
+  await say({ state: 'done', task: 'never-seen' }); assert.equal((await all()).length, 1); for (let i = 0; i < 12; i++) assert.equal(await say({ state: 'working', task: 't' + i }), 204); assert.equal(await say({ state: 'working', task: 'more' }), 400); await say({ state: 'done', task: 't3' }); assert.equal(await say({ state: 'working', task: 'more' }), 204); assert.equal((await all()).length, 13);
+  far.closeAllConnections(); far.close();
+});

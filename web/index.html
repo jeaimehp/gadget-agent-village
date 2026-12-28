@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Village</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Agent Village</h1><p id="count" role="status"></p><button id="who" aria-expanded="false" aria-controls="list">Who's here</button></header>
+<main><canvas id="map" role="img" aria-label="Map of the village. Use the Who's here list to go inside a house."></canvas>
+<aside id="list" hidden aria-label="Who's here"><ul id="people"></ul><p id="nobody">Nobody's here yet. Start Claude Code or another agent and it moves in.</p></aside>
+<section id="ask" hidden aria-live="polite"><h2 id="askt"></h2><p>Answer on your Mac or the Pre.</p><details><summary>Read the request</summary><pre id="askx"></pre></details></section>
+<div id="off" hidden role="alert"><p id="offt"></p></div></main>
+<dialog id="house" aria-labelledby="hn"><form method="dialog"><button aria-label="Leave the house">Close</button></form><canvas id="room" width="320" height="280" aria-hidden="true"></canvas>
+<div id="note"><h2 id="hn"></h2><p id="hw"></p><h3>Goal</h3><p id="hg"></p><h3>Status</h3><p id="hs"></p><p id="hd"></p><h3>Running on</h3><p id="hr"></p><p id="hf"></p><h3 id="hht">Helpers</h3><ul id="hh"></ul></div></dialog>
+<script src="town.js"></script><script src="demo.js"></script><script src="app.js"></script></body></html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws every picture the phone app uses: the village, the characters and the icon.
 Art is drawn at 160x220 logical pixels per screen and doubled for the Pre's 320 pixel wide display."""
-import os, random
+import json, os, random
 from PIL import Image, ImageDraw, ImageFont
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'phone', 'img')
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
@@ -210,6 +210,26 @@ def world():
     ground(); library(); tower(); forge(); studio(); duet(); campfire(); huts(); far_side()
     tree(56, 44); tree(105, 44); fence(62, 80, 4); flowers(63, 90, 5); flowers(90, 118, 1, (248,216,96)); signpost(51, 50); signpost(100, 50)
     up(W).quantize(200, dither=Image.Dither.NONE).save(os.path.join(OUT, 'world.png'), optimize=True)
+def town():
+    '''The same buildings cut out one by one, for the browser version, which lays out its own streets.'''
+    global W, D
+    W0, D0 = W, D; KEY = (255, 0, 255); roofs = ((80,136,232), (88,184,96), (176,112,216), (248,192,72), (232,112,104), (72,176,184)); cut = []
+    def take(name, draw, x, y, w, h):
+        global W, D
+        W = Image.new('RGB', (320, 220), KEY); D = ImageDraw.Draw(W); draw(); c = W.crop((x, y, x + w, y + h)).convert('RGBA'); px = c.load()
+        for b in range(h):
+            for a in range(w):
+                if px[a, b][:3] == KEY: px[a, b] = (0, 0, 0, 0)
+        cut.append((name, c))
+    take('library', library, 2, 6, 49, 58); take('tower', tower, 62, 1, 36, 63); take('forge', forge, 111, 1, 48, 62); take('studio', studio, 2, 77, 48, 53); take('duet', duet, 112, 77, 48, 53); take('fire', campfire, 61, 97, 38, 27)
+    for i, c in enumerate(roofs): take('house%d' % i, lambda: (house(5, 153, 41, 44, c, rh=17), window(10, 177), window(33, 177)), 4, 152, 44, 49)
+    def pond():
+        D.rounded_rectangle((20, 20, 63, 51), 10, fill=INK); D.rounded_rectangle((21, 21, 62, 50), 10, fill=(248,240,200)); D.rounded_rectangle((24, 24, 59, 48), 8, fill=(88,168,240)); rr(31, 24, 22, 2, (56,120,200))
+        for x, y in ((29,31),(43,36),(33,42)): rr(x, y, 8, 1, (184,224,255)); rr(x+2, y+1, 8, 1, (136,200,255))
+    take('pond', pond, 20, 20, 44, 32); take('tree', lambda: tree(40, 50), 28, 22, 25, 31); take('grass', lambda: tallgrass(20, 20, 4, 2), 20, 20, 32, 16); take('flowers', lambda: flowers(20, 20, 6), 20, 20, 27, 13); take('gold', lambda: flowers(20, 20, 3, (248,216,96)), 20, 20, 20, 6); take('fence', lambda: fence(20, 20, 4), 20, 19, 34, 8); take('sign', lambda: signpost(20, 20), 19, 19, 10, 12)
+    sheet = Image.new('RGBA', (sum(c.width + 1 for _, c in cut), 64)); at = {}; x = 0
+    for name, c in cut: sheet.paste(c, (x, 0)); at[name] = [x, 0, c.width, c.height]; x += c.width + 1
+    web = os.path.join(OUT, '..', '..', 'web'); sheet.save(os.path.join(web, 'town.png'), optimize=True); open(os.path.join(web, 'town.js'), 'w').write('// Made by tools/make_art.py: where each building is in town.png.\nconst TOWN = ' + json.dumps(at) + ';\n'); W, D = W0, D0
 def room():
     global W, D
     W0, D0 = W, D; W = Image.new('RGB', (160, 140), (232, 192, 136)); D = ImageDraw.Draw(W)
@@ -257,4 +277,4 @@ def letters():
         for i in range(95): d.text((i*8, 0), chr(32+i), font=f, fill=1)
         row = Image.new('RGBA', m.size); row.paste(c + (255,), (0, 0), m); im.paste(row, (0, j*8)); im.paste(up(row), (0, 24 + j*16))
     im.save(os.path.join(OUT, 'letters.png'), optimize=True)
-os.makedirs(OUT, exist_ok=True); letters(); sprites(); world(); room(); signs(); icon()
+os.makedirs(OUT, exist_ok=True); letters(); sprites(); world(); room(); town(); signs(); icon()

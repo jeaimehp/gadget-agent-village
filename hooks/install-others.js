@@ -5,7 +5,7 @@
 //   node hooks/install-others.js --remove codex
 const fs = require('fs'), os = require('os'), path = require('path'), home = process.env.VILLAGE_HOME || os.homedir(), xdg = process.env.XDG_CONFIG_HOME || path.join(home, '.config');
 const remove = process.argv.includes('--remove'), names = process.argv.slice(2).filter(a => a !== '--remove'), sh = "'" + path.join(__dirname, 'send-event.sh') + "' ";
-const ours = h => typeof h.command === 'string' && h.command.includes('claude-palmpre-gadget') && h.command.includes('send-event.sh');
+const ours = h => typeof h.command === 'string' && /gadget-agent-village|claude-palmpre-gadget/.test(h.command) && h.command.includes('send-event.sh');
 function change(file, fn) {
   const there = fs.existsSync(file); if (!there && remove) return console.log('Nothing to remove in ' + file);
   const c = there ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; fn(c, there);
@@ -30,7 +30,7 @@ const DO = {
     const f = path.join(home, '.grok', 'hooks', 'claude-village.json'); if (remove) return fs.rmSync(f, { force: true }); if (!fs.existsSync(path.join(home, '.grok'))) return;
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ hooks: { StopCancelled: [{ hooks: [{ type: 'command', command: sh + 'cursor StopCancelled', timeout: 3 }] }] } }, null, 2) + '\n'); console.log('Added ' + f);
   },
-  opencode: () => { const f = path.join(xdg, 'opencode', 'plugins', 'claude-village.js'); if (remove) { fs.rmSync(f, { force: true }); return console.log('Removed ' + f); } fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '// Added by claude-palmpre-gadget. Delete this file to take OpenCode out of the village.\nexport { default } from ' + JSON.stringify(path.join(__dirname, 'opencode-village.js')) + ';\n'); console.log('Added ' + f); }
+  opencode: () => { const f = path.join(xdg, 'opencode', 'plugins', 'claude-village.js'); if (remove) { fs.rmSync(f, { force: true }); return console.log('Removed ' + f); } fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '// Added by gadget-agent-village. Delete this file to take OpenCode out of the village.\nexport { default } from ' + JSON.stringify(path.join(__dirname, 'opencode-village.js')) + ';\n'); console.log('Added ' + f); }
 };
 if (!names.length || names.some(n => !DO[n])) { console.log('Name one or more: ' + Object.keys(DO).join(' ')); process.exit(1); }
 for (const n of names) DO[n]();

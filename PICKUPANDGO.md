@@ -11,6 +11,8 @@ tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
 node --test test/state.test.js       # 21 tests
 node --test test/village.test.js     # 7 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
+node --test test/web.test.js         # 4 tests, the browser page's key and data
+node test/web.e2e.js [FOLDER]        # the browser village at many sizes, with screenshots
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
 
@@ -38,10 +40,22 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 ## Adding an agent
 The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. `check.js` there runs every test and check at once.
 
+## The browser village
+
+`web/` is served by the Mac's server at `http://127.0.0.1:8787/`; `tools/web.sh` opens it with its key. The key is made from `approveKey`, but can't approve anything. Files are read on every request, so after editing `web/` just reload; `server/web.js` needs a server restart. `web/town.png` and `web/town.js` come from `tools/make_art.py`. The agent list (`GUEST`) is in both `phone/app.js` and `web/app.js`; a test checks they match. Muse and others who report to the cluster themselves reach the Mac in the cluster's answer to `/push` (`cloud`), so the cluster needs a `server/village.js` that sends it. **The copy running on the cluster also has code for Hermes that isn't in this repo yet (December 27, 2026), so don't overwrite it with this one.**
+
+The village was called Claude Village until December 27, 2026. The repo and web address changed from `claude-palmpre-gadget` to `gadget-agent-village` the same day. The app id, login service, log, hook files and `~/.config/claude-palmpre-gadget` keep their old names on purpose: renaming them would break what's installed.
+
+`docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.
+
+`docs/story.html` is Je'aime's article, "Old Phone, New Intelligence". It's written for non-technical readers at about a 12th-grade level. Its pictures are in `docs/images/story/`, made from the originals in `~/palm/article-assets` (not in this repo).
+
+The website is plain HTML with one stylesheet, `docs/style.css`. Its village pictures and `share.png` come from `tools/make_site_art.py`, which only reads the finished art, so run it after `make_art.py`. Fonts are Hind and Press Start 2P, both under the Open Font License. Don't use the Pre's own Prelude font: its license doesn't allow it on websites. When a page changes, update `lastmod` in `docs/sitemap.xml`. Crawlers only read `robots.txt` from the top of jeaimehpc.com, which is the `jeaimehp.github.io` repo.
+
 ## Things that bit us
 - **Hermes Agent 1.1 runs command-line chats inside its gateway**, so a throwaway `HERMES_HOME` can't chat. To test the plugin alone, run `AIAgent` from Python with that home.
 - **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
-- **The project folder must be named `claude-palmpre-gadget`.** The installers recognize their own hooks by it.
+- **The project folder must be named `gadget-agent-village` or `claude-palmpre-gadget`** (its name until December 27, 2026, and still the folder on this Mac). The installers recognize their own hooks by it.
 - **macOS blocks Node from the home network** ("no route to host"), but not Apple's `curl`. The reporter uses curl for that reason.
 - **webOS 1.4.5 ignores web fonts.** The lettering is a picture (`letters.png`).
 - **No WebSockets.** The app asks once a second instead.
@@ -52,7 +66,7 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 
 ## Not done yet
 - [ ] Cursor's agent (Grok Build) shows up and works. Still to see with the real one: a permission prompt, an interrupted turn, and helpers.
-- [ ] Muse: her entrance, character and house work. Waiting for her first report from her side.
+- [ ] Muse: her background tasks (`task` in `/muse`) show up as helpers. Tested with made-up reports only. She has to add `task` to her skill.
 - [ ] Hermes: his helpers don't show up, and a real approval or question from him hasn't been seen on the phone yet.
 - [ ] Homelab server: a node going down, and a server restart.
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.

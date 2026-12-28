@@ -1,4 +1,4 @@
-// Claude Village for webOS 1.4.5. Plain old JavaScript on purpose: the Pre's browser engine is from 2010.
+// Agent Village for webOS 1.4.5. Plain old JavaScript on purpose: the Pre's browser engine is from 2010.
 (function () {
   var P = window.PalmSystem, C = window.VILLAGE_CONFIG || {}, q = location.search || '';
   var demo = /demo/.test(q), demoAt = (/at=(\d+)/.exec(q) || [])[1], t00 = +new Date() - ((/from=(\d+)/.exec(q) || [])[1] || 0) * 1000;
@@ -29,7 +29,7 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud'], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 17], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
   function helperRow(n, w) { return GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
@@ -94,7 +94,7 @@
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.k == 'home') continue; if (c.s == 'work') n.work++; else if (c.s == 'ask') n.ask++; else n.rest++;
       if (!top || urgent(c) > urgent(top) || (urgent(c) == urgent(top) && c.k == 'code' && top.k != 'code')) top = c; }
     if (top) write('say', [[cut(top.n, 18), 2, 0, 1, 0, -1], [cut(does(top), 18), 2, 18, 1, 0, -1], [n.work + ' busy  ' + n.ask + ' need you  ' + n.rest + ' resting', 2, 37, 0, 2, -1]]);
-    else write('say', [['Claude Village', 2, 0, 1, 0, -1], ['All is quiet', 2, 18, 1, 0, -1], ['Start Claude to wake it up', 2, 37, 0, 2, -1]]);
+    else write('say', [['Agent Village', 2, 0, 1, 0, -1], ['All is quiet', 2, 18, 1, 0, -1], ['Start Claude to wake it up', 2, 37, 0, 2, -1]]);
     $('bar').className = top && (top.s == 'ask' || top.s == 'error') ? top.s : '';
     if (+new Date() > handUntil && top) {
       if (top.s == 'ask' || top.s == 'error') camGoal = top.x > 160 ? 160 : 0;
@@ -128,7 +128,8 @@
     if (c.a == 'think') return ST.stand; return ST.work[f];
   }
   // ---------- inside a house ----------
-  var SELF = { museapp: ['Lives in the cloud and helps with everyday things', 'She only shares what kind of work it is.'], hermes: ['Lives on a server and never goes home', 'He only shares what kind of work it is.'] };   // they report for themselves
+  var SELF = { museapp: ['Lives in the cloud and helps with everyday things', 'She only shares what kind of work it is.', 'Meta\'s cloud'], hermes: ['Lives on a server and never goes home', 'He only shares what kind of work it is.', 'a server'] };   // they report for themselves
+  function out(id) { var l = [], i, c; for (i = 0; i < order.length && l.length < 6; i++) { c = order[i]; if (c.p == id) l.push({ id: c.id, n: c.n, job: 'One of the things ' + chars[id].n + ' is doing', now: '', s: c.s, a: c.a, t: c.t }); } return l; }
   var room = null, roomArt = new Image(), SPOT = [[160, 296], [62, 336], [258, 336], [112, 376], [208, 376], [62, 402], [258, 402]]; roomArt.src = 'img/room.png';
   function wrap(t, n, max) { var o = [], w = String(t).split(' '), l = '', i; for (i = 0; i < w.length; i++) { while (w[i].length > n) { if (l) { o.push(l); l = ''; } o.push(w[i].slice(0, n)); w[i] = w[i].slice(n); } if ((l + ' ' + w[i]).length > n && l) { o.push(l); l = w[i]; } else l = l ? l + ' ' + w[i] : w[i]; } if (l) o.push(l); if (o.length > max) { o = o.slice(0, max); o[max - 1] = o[max - 1].slice(0, n - 3) + '...'; } return o; }
   function enter(id) { room = { id: id, at: +new Date(), pick: null, d: null, tries: 0 }; cardId = null; $('card').style.display = 'none'; said.room = ''; look(); }
@@ -137,17 +138,17 @@
   function look() {
     var r = room, x, done = false; if (!r) return; function next() { setTimeout(function () { if (room === r) look(); }, 2000); }
     if (demo) { furnish(r, VILLAGE_DEMO.house(r.id, VILLAGE_DEMO(demoAt ? +demoAt : (+new Date() - t00) / 1000))); return next(); }
-    if (SELF[r.id]) { x = chars[r.id]; furnish(r, x ? { w: x.w, n: x.n, goal: SELF[r.id][0], now: SELF[r.id][1], s: x.s, a: x.a, t: x.t, 'in': [] } : null); return next(); }
+    if (SELF[r.id]) { x = chars[r.id]; furnish(r, x ? { host: SELF[r.id][2], w: x.w, n: x.n, goal: SELF[r.id][0], now: SELF[r.id][1], s: x.s, a: x.a, t: x.t, 'in': out(r.id) } : null); return next(); }
     if (!C.urls || !C.approveKey) return leave();
     x = new XMLHttpRequest(); function end(d) { if (done) return; done = true; furnish(r, d); next(); } setTimeout(function () { end(null); }, 4000);
     x.onreadystatechange = function () { if (x.readyState != 4 || done) return; var d = null; if (x.status == 200) try { d = VILLAGE_SIGN.open(C.approveKey, JSON.parse(x.responseText)); } catch (e) {} end(d); };
     try { x.open('GET', C.urls[which % C.urls.length] + '/house?k=' + C.key + '&id=' + r.id + '&_=' + (+new Date()), true); x.send(null); } catch (e) { end(null); }
   }
   function board() { // the notice at the top: who, goal, status
-    var d = room.d, e = $('room'), c, i, g1, n1, k; e.style.display = 'block'; if (!d) return; k = JSON.stringify([d.n, d.goal, d.now, d.s, d.a, Math.floor(d.t / 60), chars[room.id] && chars[room.id].pic && chars[room.id].pic.complete]);
+    var d = room.d, e = $('room'), c, i, g1, n1, k; e.style.display = 'block'; if (!d) return; k = JSON.stringify([d.host, d.n, d.goal, d.now, d.s, d.a, Math.floor(d.t / 60), chars[room.id] && chars[room.id].pic && chars[room.id].pic.complete]);
     if (said.room != k) { said.room = k; c = e.getContext('2d'); c.fillStyle = '#5078b8'; c.fillRect(0, 0, 320, 140); c.fillStyle = '#f8f8f8'; c.fillRect(4, 4, 312, 132);
       if (chars[room.id]) sign(c, chars[room.id], 268, 8); text(c, cut(d.n, 15), 12, 10, 1, 0, -1); text(c, 'x', 292, 10, 1, 2, -1); text(c, 'GOAL', 12, 34, 0, 2, -1); g1 = wrap(d.goal || 'I will know at your next message.', 36, 3); for (i = 0; i < g1.length; i++) text(c, g1[i], 12, 47 + i * 11, 0, 0, -1);
-      text(c, 'STATUS', 12, 85, 0, 2, -1); text(c, cut(does(d).replace('!', '') + (d.s == 'listed' ? '' : ', ' + ago(d.t < 60 ? d.t : Math.floor(d.t / 60) * 60)), 36), 12, 98, 0, 0, -1); n1 = d.now ? wrap(d.now, 36, 2) : []; for (i = 0; i < n1.length; i++) text(c, n1[i], 12, 109 + i * 11, 0, 0, -1); }
+      text(c, 'STATUS', 12, 85, 0, 2, -1); if (d.host) { i = cut('on ' + d.host, 28); text(c, i, 308 - i.length * 8, 85, 0, 2, -1); } text(c, cut(does(d).replace('!', '') + (d.s == 'listed' ? '' : ', ' + ago(d.t < 60 ? d.t : Math.floor(d.t / 60) * 60)), 36), 12, 98, 0, 0, -1); n1 = d.now ? wrap(d.now, 36, 2) : []; for (i = 0; i < n1.length; i++) text(c, n1[i], 12, 109 + i * 11, 0, 0, -1); }
     var p = null, l = d['in']; for (i = 0; i < l.length; i++) if (l[i].id == room.pick) p = l[i];
     if (p) { g1 = wrap(p.job || p.now || 'No details yet', 36, 2); write('say', [[cut(p.n, 18), 2, 0, 1, 0, -1], [p.duet && p.s == 'listed' ? 'Not live' : cut(does(p).replace('!', '') + ', ' + ago(p.t), 36), 2, 18, 0, 0, -1], [g1[0], 2, 28, 0, 2, -1], [g1[1] || '', 2, 38, 0, 2, -1]]); }
     else write('say', [[cut(d.n, 18), 2, 0, 1, 0, -1], [(GUEST[d.w] ? GUEST[d.w][1] : room.id.indexOf('duet') ? 'Claude Code' : 'Claude Duet') + (d.m ? ': ' + cut(d.m, 18) : '') + (d.local ? ' at home' : ''), 2, 18, 0, 2, -1], [l.length ? l.length + (l.length == 1 ? ' helper here. Tap to ask.' : ' helpers here. Tap one.') : 'No helpers here right now', 2, 28, 0, 0, -1], ['Tap the door to go back out', 2, 38, 0, 2, -1]]);

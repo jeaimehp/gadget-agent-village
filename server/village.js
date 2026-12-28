@@ -6,7 +6,7 @@
 const http = require('http'), crypto = require('crypto');
 const LATE = 45e3, GONE = 3 * 3600e3, ASK = 8e3, MAX = 2e6;
 // Muse lives in Meta's cloud and reports for herself: a fixed state and nothing else, with a key that only does this.
-const SAYS = { working: 'work', question: 'ask', done: 'done', resting: 'idle' }, DOES = ['think', 'read', 'edit', 'run', 'web'], STALE = 20 * 60e3, DOZE = 5 * 60e3;
+const SAYS = { working: 'work', question: 'ask', done: 'done', resting: 'idle' }, DOES = ['think', 'read', 'edit', 'run', 'web'], STALE = 20 * 60e3, DOZE = 5 * 60e3, LOST = 60 * 60e3, TASKS = 12;
 // Hermes Agent runs on a server and reports for himself the same way, through hooks/hermes-village. Several of his processes can be busy at
 // once, so each says who it is and repeats itself every minute. One that goes silent for three minutes doesn't count anymore.
 const HIS = Object.assign({ failed: 'error' }, SAYS), SILENT = 3 * 60e3;
@@ -19,7 +19,7 @@ function create(conf, clock) {
   const ask = () => { for (const m of live()) if (m.ask && now() - m.at < ASK && !answers.has(m.ask.id)) return m; };
   const muse = { s: 'idle', a: 'rest', since: now(), at: now() };
   function says(b) {
-    if (!b || typeof b !== 'object' || !Object.hasOwn(SAYS, b.state)) return false; const s = SAYS[b.state];
+    if (!b || typeof b !== 'object' || !Object.hasOwn(SAYS, b.state)) return false; if (b.task !== undefined) return taskSays(b); const s = SAYS[b.state];
     if (s !== muse.s) muse.since = now(); muse.s = s; muse.at = now(); muse.a = s === 'work' ? (DOES.includes(b.activity) ? b.activity : 'think') : s === 'ask' ? 'question' : 'rest'; return true;
   }
   function museNow() {
@@ -28,6 +28,23 @@ function create(conf, clock) {
     return { id: 'museapp', k: 'code', w: 'museapp', i: 'muse', n: conf.museName || 'Muse', s, a: muse.a, t: Math.round((now() - muse.since) / 1000) };
   }
   const his = { from: new Map(), end: 'idle', ended: 0, s: '', since: now() };
+  // Her background tasks. Each has an id she makes up, which is hashed, and shows up as one of her helpers with only a number for a name.
+  const tasks = new Map();
+  function taskSays(b) {
+    if (typeof b.task !== 'string' || !/^[\w.:-]{1,64}$/.test(b.task) || !Object.hasOwn(SAYS, b.state)) return false; tidyTasks(); const s = SAYS[b.state], id = 'mt' + sha(b.task).toString('hex').slice(0, 10); let k = tasks.get(id);
+    if (s === 'idle') { tasks.delete(id); return true; }
+    if (!k) {
+      if (s === 'done') return true;   // already gone, or never seen: nothing to show
+      if (tasks.size >= TASKS) { const old = [...tasks].find(([, x]) => x.s === 'done'); if (!old) return false; tasks.delete(old[0]); }
+      let n = 1; while ([...tasks.values()].some(x => x.n === n)) n++; tasks.set(id, k = { n, s: '', since: now() });
+    }
+    if (s !== k.s) k.since = now(); k.s = s; k.at = now(); k.a = s === 'work' ? (DOES.includes(b.activity) ? b.activity : 'think') : s === 'ask' ? 'question' : 'rest'; return true;
+  }
+  function tidyTasks() { for (const [id, k] of tasks) if (now() - k.at > (k.s === 'done' ? DOZE : k.s === 'ask' ? GONE : LOST)) tasks.delete(id); }
+  function museAll() {
+    tidyTasks(); const me = museNow(), kids = [...tasks].map(([id, k]) => ({ id, p: me.id, k: 'helper', w: me.w, n: me.n + ' ' + k.n, s: k.s === 'work' && now() - k.at > STALE ? 'quiet' : k.s, a: k.a, t: Math.round((now() - k.since) / 1000) }));
+    if (me.s === 'quiet' && kids.some(k => k.s === 'work' || k.s === 'ask')) me.s = 'work'; return [me, ...kids];   // she's waiting for them, not lost
+  }
   function hermesSays(b) {
     if (!b || typeof b !== 'object' || !Object.hasOwn(HIS, b.state) || typeof b.from !== 'string' || !/^[a-z0-9]{1,32}$/.test(b.from)) return false; const s = HIS[b.state], old = his.from.get(b.from);
     if (!old && his.from.size >= 50) { hermesNow(); if (his.from.size >= 50) return false; }
@@ -41,6 +58,7 @@ function create(conf, clock) {
     if (s !== his.s) { his.s = s; his.since = now(); }
     return { id: 'hermes', k: 'code', w: 'hermes', i: 'robot', n: conf.hermesName || 'Hermes', s, a: top ? top.a : 'rest', t: Math.round((now() - his.since) / 1000) };
   }
+  const own = () => [...(conf.museKey ? museAll() : []), ...(conf.hermesKey ? [hermesNow()] : [])];   // those who report here themselves; Macs get them back for the browser page
   function push(b) {
     if (!b || typeof b.src !== 'string' || !b.src || b.src.length > 60 || !Array.isArray(b.agents) || typeof b.t !== 'number') return null;
     const old = macs.get(b.src); if (Math.abs(b.t - now()) > 120e3 || (old && b.t <= old.t)) return null; // an old copy sent again
@@ -48,13 +66,12 @@ function create(conf, clock) {
     const m = { t: b.t, at: now(), agents: b.agents.slice(0, 200), houses: new Map(Object.entries(b.houses || {})), ask: b.ask || null, icons: b.icons ? new Map(Object.entries(b.icons)) : old ? old.icons : new Map() };
     macs.set(b.src, m);
     for (const [id, ok] of Object.entries(b.results || {})) { const a = answers.get(id); if (a) { answers.delete(id); a.done(ok === true); } }
-    return { phone: lastPhone ? now() - lastPhone : null, icons: m.agents.some(a => a.pic && !m.icons.has(a.id)), answers: [...answers].filter(([, a]) => a.src === b.src).map(([id, a]) => ({ id, d: a.d, sig: a.sig })) };
+    return { cloud: own(), phone: lastPhone ? now() - lastPhone : null, icons: m.agents.some(a => a.pic && !m.icons.has(a.id)), answers: [...answers].filter(([, a]) => a.src === b.src).map(([id, a]) => ({ id, d: a.d, sig: a.sig })) };
   }
   function state() {
     const out = [];
     for (const m of live()) { const gap = now() - m.at, late = gap > LATE; for (const a of m.agents) { if (late && a.k === 'helper') continue; const c = Object.assign({}, a, { t: (a.t || 0) + Math.round(gap / 1000) }); if (late && a.k === 'code' && /^(work|ask)$/.test(a.s)) c.s = 'quiet'; out.push(c); } }
-    if (conf.museKey) out.push(museNow());
-    if (conf.hermesKey) out.push(hermesNow());
+    out.push(...own());
     const w = ask(); return { v: 1, agents: out, duet: 'unavailable', ask: w ? w.ask : undefined };
   }
   const server = http.createServer((req, res) => {
