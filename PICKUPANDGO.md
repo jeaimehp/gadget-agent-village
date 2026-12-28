@@ -48,6 +48,8 @@ The village was called Claude Village until December 27, 2026. The repo and web 
 
 `docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.
 
+The website is plain HTML with one stylesheet, `docs/style.css`. Its village pictures and `share.png` come from `tools/make_site_art.py`, which only reads the finished art, so run it after `make_art.py`. Fonts are Hind and Press Start 2P, both under the Open Font License. Don't use the Pre's own Prelude font: its license doesn't allow it on websites. When a page changes, update `lastmod` in `docs/sitemap.xml`. Crawlers only read `robots.txt` from the top of jeaimehpc.com, which is the `jeaimehp.github.io` repo.
+
 ## Things that bit us
 - **Cursor's `agent` turned into Grok Build**, which runs `~/.claude/settings.json` hooks by default. `isCursor()` in `server/others.js` keeps it from showing up as a Claude. Its `--model` flag saves the model as your default.
 - **The project folder must be named `gadget-agent-village` or `claude-palmpre-gadget`** (its name until December 27, 2026, and still the folder on this Mac). The installers recognize their own hooks by it.

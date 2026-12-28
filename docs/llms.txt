@@ -1,0 +1,16 @@
+# Agent Village
+
+> Agent Village is a free, open-source app that shows what your AI coding agents are doing, as characters in a pixel village. It runs on a 2010 Palm Pre Plus and in a web browser.
+
+It was made by Je'aime Powell with Claude Code, and the code is MIT licensed. Each agent session gets a house. Its character reads at the library, edits in the workshop, runs commands at the forge and goes online at the tower. It waves when it needs its person. On the phone, a Claude Code permission request can be answered with OK or No.
+
+It works with Claude Code, OpenCode, Codex, Antigravity and Cursor's agent. Muse Code support is built from its docs and hasn't been tried with the real tool. The server runs on a Mac, with an optional copy on a home Kubernetes cluster. It is an unofficial hobby project, not made or endorsed by Anthropic, Palm, HP or Nintendo.
+
+## Pages
+
+- [Home page](https://jeaimehpc.com/gadget-agent-village/): a playable demo, the characters, what each sign means, setup commands, the story of how it was made, and common questions
+- [How Agent Village works, in plain words](https://jeaimehpc.com/gadget-agent-village/guide.html): a guide for people who don't write software, with homelab diagrams, privacy, limits and a word list
+
+## Code
+
+- [Source code and setup steps](https://github.com/jeaimehp/gadget-agent-village): the README covers the Mac-only and homelab setups, adding other agents, and removing everything

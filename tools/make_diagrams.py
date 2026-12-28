@@ -3,7 +3,7 @@
 import os
 from html import escape
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'images')
-INK, BLUE, SAND, GRASS, PAPER, GREY = '#2b2f45', '#5078b8', '#f7ecc9', '#dff3da', '#fdfdf8', '#6b7088'
+INK, BLUE, SAND, GRASS, PAPER, GREY = '#2b2f45', '#5078b8', '#f7ecc9', '#dff3da', '#f8f8f8', '#6b7088'
 def text(x, y, lines, size=15, bold=False, color=INK, anchor='middle'):
     lines = [lines] if isinstance(lines, str) else lines
     return ''.join('<text x="%d" y="%d" font-size="%d" text-anchor="%s" fill="%s"%s>%s</text>' % (x, y + i * (size + 5), size, anchor, color, ' font-weight="700"' if bold else '', escape(l)) for i, l in enumerate(lines))

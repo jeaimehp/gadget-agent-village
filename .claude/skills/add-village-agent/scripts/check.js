@@ -15,7 +15,7 @@ for n in ('sprites','signs','world','room','letters'):
 (async () => {
   const js = read('phone/app.js').replace(/\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\])*'/g, "''"); say(!/=>|`|\b(let|const|class)\s/.test(js), 'the phone app uses only old JavaScript');
   say(['app.js', 'img/sprites.png', 'img/signs.png'].every(f => fs.readFileSync(path.join(ROOT, 'phone', f)).equals(fs.readFileSync(path.join(ROOT, 'docs/demo', f)))), 'the website demo matches the app', 'tools/build-site.sh updates it');
-  const untracked = git('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean), added = git('diff', 'HEAD').split('\n').filter(l => /^\+(?!\+\+)/.test(l)).join('\n') + untracked.filter(f => !/\.(png|ttf)$/.test(f)).map(f => '\n' + read(f)).join('');
+  const untracked = git('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean), added = git('diff', 'HEAD').split('\n').filter(l => /^\+(?!\+\+)/.test(l)).join('\n') + untracked.filter(f => !/\.(png|ttf|woff2)$|OFL\.txt$/.test(f)).map(f => '\n' + read(f)).join('');
   let keys = []; try { const c = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config/claude-palmpre-gadget/config.json'))); keys = Object.keys(c).filter(k => /key$/i.test(k)).map(k => c[k]); } catch (e) { /* no config on this machine */ }
   say(!keys.some(k => k && added.includes(k)), 'no village keys in the changes');
   const priv = [...new Set(added.match(/\b(?:192\.168|10\.\d+|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\b|\/Users\/\w+|\b[\w.+-]+@[\w-]+\.\w+|\b[\w-]+\.ts\.net\b/g) || [])].filter(x => !/^192\.168\.1\.50$|noreply|@example\.com$|^YOUR-TAILNET/.test(x)), host = os.hostname().split('.')[0]; if (host.length > 4 && added.includes(host)) priv.push(host);
