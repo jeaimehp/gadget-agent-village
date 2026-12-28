@@ -14,6 +14,15 @@ test('the browser page needs its own key, works only by this Mac\'s own name, an
   assert.equal(JSON.parse((await get(p, '/health')).body).phoneSeenSecondsAgo, null, 'watching from a browser is not the phone'); assert.equal((await get(p, '/answer?k=' + webKey(c) + '&id=x&d=allow&sig=x', k, 'POST')).status, 403);
   s.closeAllConnections(); s.close();
 });
+test('through Tailscale you get the browser page by its one name, and nothing else', async () => {
+  const c = Object.assign(conf(), { webHost: 'mac.tail.ts.net' }), w = new World(), s = create(c, w), p = await open(s), far = { Host: c.webHost, 'X-Forwarded-For': '100.64.0.9' }, k = { 'X-Village': webKey(c) }, ask = { 'X-Gadget': '1' };
+  assert.equal((await get(p, '/', far)).status, 200); assert.equal((await get(p, '/web/state', { ...far, ...k })).status, 200); assert.equal((await get(p, '/web/state', far)).status, 403);
+  for (const Host of ['evil.example', '127.0.0.1:8787', 'localhost']) assert.equal((await get(p, '/web/state', { ...far, ...k, Host })).status, 404, Host);
+  for (const Host of [c.webHost, '127.0.0.1:8787']) { for (const f of ['/event', '/ask', '/answer?k=' + c.key]) assert.equal((await get(p, f, { ...far, ...ask, Host }, 'POST')).status, 404, f); for (const f of ['/health', '/state?k=' + c.key, '/house?k=' + c.key]) assert.equal((await get(p, f, { ...far, Host })).status, 404, f); }
+  c.webDevices = ['100.64.0.9']; const none = { 'X-Village': '' }; assert.equal((await get(p, '/web/state', { ...far, ...none })).status, 200, 'my own device needs no key'); assert.equal((await get(p, '/web/state', far)).status, 403, 'but another website on it is refused');
+  for (const from of ['100.64.0.8', '100.64.0.9, 100.64.0.8', '']) assert.equal((await get(p, '/web/state', { ...far, ...none, 'X-Forwarded-For': from })).status, 403, from); assert.equal((await get(p, '/web/state', none)).status, 403); assert.equal((await get(p, '/event', { ...far, ...ask }, 'POST')).status, 404);
+  delete c.webHost; assert.equal((await get(p, '/', far)).status, 404, 'off unless turned on'); s.closeAllConnections(); s.close();
+});
 test('the page is refused to other computers', () => {
   const { routes } = require('../server/web'), c = conf(), r = routes({ conf: c, world: new World(), desk: null, signs: c.signs, cloud: () => ({ at: 0, list: [] }) }); let code; const res = { writeHead: n => { code = n; }, end() {} };
   for (const f of ['/', '/web/state']) { assert.equal(r({ method: 'GET', headers: { host: '127.0.0.1:8787', 'x-village': webKey(c) } }, res, new URL(f, 'http://x'), false), true); assert.equal(code, 404); }

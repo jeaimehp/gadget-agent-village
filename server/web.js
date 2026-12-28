@@ -1,5 +1,5 @@
 'use strict';
-// The village in a browser, for this Mac only. It has its own key, made from the approve key, so the page never holds one that can approve anything.
+// The village in a browser, for this Mac, and for your own devices if tools/iphone.sh turned on a private Tailscale address (webHost). It has its own key, made from the approve key, so the page never holds one that can approve anything.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), duet = require('./duet'), ROOT = path.join(__dirname, '..');
 const FILES = { '/': ['web/index.html', 'text/html; charset=utf-8'], '/app.js': ['web/app.js', 'text/javascript; charset=utf-8'], '/town.js': ['web/town.js', 'text/javascript; charset=utf-8'], '/demo.js': ['web/demo.js', 'text/javascript; charset=utf-8'], '/style.css': ['web/style.css', 'text/css; charset=utf-8'], '/town.png': ['web/town.png', 'image/png'], '/icon.png': ['phone/icon.png', 'image/png'], '/font.ttf': ['tools/font/PressStart2P.ttf', 'font/ttf'] };
 for (const n of ['sprites', 'signs', 'letters', 'room']) FILES['/img/' + n + '.png'] = ['phone/img/' + n + '.png', 'image/png'];
@@ -8,13 +8,17 @@ const webKey = conf => crypto.createHmac('sha256', conf.approveKey).update('web'
 const same = (a, b) => { const h = x => crypto.createHash('sha256').update(String(x)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
 
 function routes({ conf, world, desk, signs, cloud }) {
-  return (req, res, url, local) => {
+  return (req, res, url, local, proxied) => {
     const p = url.pathname, data = p.startsWith('/web/'); if (req.method !== 'GET' || !(data || Object.hasOwn(FILES, p))) return false;
     const send = (code, body, type) => { res.writeHead(code, Object.assign({ 'Content-Type': type || 'application/json', 'Cache-Control': 'no-store' }, SAFE)); res.end(type ? body : body === undefined ? '' : JSON.stringify(body)); return true; };
     // The Host check stops another website from pointing its own name at this Mac and reading the page.
-    if (!local || !conf.approveKey || !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return send(404);
+    const host = req.headers.host || '', known = proxied ? !!conf.webHost && host === conf.webHost : /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host);
+    if (!local || !conf.approveKey || !known) return send(404);
     if (!data) { try { return send(200, fs.readFileSync(path.join(ROOT, FILES[p][0])), FILES[p][1]); } catch (e) { return send(404); } }
-    if (!same(req.headers['x-village'] || '', webKey(conf))) return send(403);
+    // Your own devices (webDevices, by Tailscale address) don't need the key. Tailscale's proxy sets x-forwarded-for itself, so a visitor can't fake it.
+    // They still have to send the header, even empty: another website open on the same device can't do that.
+    const mine = proxied && 'x-village' in req.headers && Array.isArray(conf.webDevices) && conf.webDevices.includes(req.headers['x-forwarded-for']);
+    if (!mine && !same(req.headers['x-village'] || '', webKey(conf))) return send(403);
     const id = url.searchParams.get('id') || '', now = Date.now(), list = () => conf.duetList || duet.load();
     if (p === '/web/state') { // asking here doesn't count as the phone being nearby
       const v = world.view({ hideNames: conf.hideNames, signs }), far = cloud(), str = (x, n) => String(x || '').slice(0, n); v.agents = v.agents.concat(duet.agents(list(), now, conf.hideNames));

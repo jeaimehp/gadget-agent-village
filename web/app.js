@@ -211,12 +211,13 @@ function drawRoom(now) {
 }
 
 // ---------- news from the Mac ----------
-let key = ''; try { if (/^#[0-9a-f]{40}$/.test(location.hash)) { localStorage.villageKey = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); } key = localStorage.villageKey || ''; } catch (e) { key = location.hash.slice(1); }
+// On an iPhone the key stays in the address: a Home Screen icon has its own storage, so it has to carry the key with it.
+let key = ''; try { if (/^#[0-9a-f]{40}$/.test(location.hash)) { localStorage.villageKey = location.hash.slice(1); if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) history.replaceState(null, '', location.pathname + location.search); } key = localStorage.villageKey || ''; } catch (e) { key = location.hash.slice(1); }
 const ask = path => fetch(path, { headers: { 'X-Village': key }, cache: 'no-store', signal: AbortSignal.timeout(4000) });
 async function fetchIcon(c) { c.icon = null; if (c.asked) return; c.asked = true; try { const r = await ask('/web/icon?id=' + encodeURIComponent(c.id)); if (!r.ok) return; const i = new Image(), u = URL.createObjectURL(await r.blob()); i.onload = () => { c.icon = i; URL.revokeObjectURL(u); }; i.src = u; } catch (e) { c.asked = false; } }
 let lastOk = Date.now();
 async function poll() {
-  let wrong = ''; try { if (DEMO) apply(DEMO.state()); else { const r = await ask('/web/state'); if (r.status === 403) wrong = 'This page needs its key. In the project folder, run: bash tools/web.sh'; else if (!r.ok) throw new Error(r.status); else apply(await r.json()); } if (!wrong) lastOk = Date.now(); } catch (e) { if (e instanceof TypeError && !/fetch|network|load/i.test(e.message)) console.error(e); if (Date.now() - lastOk > 5000) wrong = "Can't reach the village server on this Mac. Trying again. If this stays, run: bash tools/service.sh install"; else wrong = null; }
+  let wrong = ''; try { if (DEMO) apply(DEMO.state()); else { const r = await ask('/web/state'); if (r.status === 403) wrong = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'This page needs its key. In the project folder, run: bash tools/web.sh' : "This device isn't on the village's list yet. On the Mac, in the project folder, run: bash tools/iphone.sh on"; else if (!r.ok) throw new Error(r.status); else apply(await r.json()); } if (!wrong) lastOk = Date.now(); } catch (e) { if (e instanceof TypeError && !/fetch|network|load/i.test(e.message)) console.error(e); if (Date.now() - lastOk > 5000) wrong = "Can't reach the village server on this Mac. Trying again. If this stays, run: bash tools/service.sh install"; else wrong = null; }
   if (wrong !== null) { $('off').hidden = !wrong; if (wrong) { set($('offt'), wrong); document.title = 'Agent Village (offline)'; } } setTimeout(poll, 1000);
 }
 document.fonts.load('10px Pixel').catch(() => {}); measure(); draw(); poll();

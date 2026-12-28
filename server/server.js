@@ -27,7 +27,10 @@ function create(conf, world) {
     const from = bare(req.socket.remoteAddress), url = new URL(req.url, 'http://x');
     const send = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(body === undefined ? '' : JSON.stringify(body)); };
     if (!isHome(from)) return req.socket.destroy();
-    if (web(req, res, url, isLocal(from))) return;
+    // Tailscale's proxy connects from this Mac, so a forwarded request looks local but isn't. It gets the browser page and nothing else.
+    const proxied = ['x-forwarded-for', 'x-forwarded-host', 'forwarded', 'tailscale-user-login'].some(h => h in req.headers);
+    if (web(req, res, url, isLocal(from), proxied)) return;
+    if (proxied) return send(404);
     if (req.method === 'POST' && url.pathname === '/event') {
       // The custom header can't be sent by a web page without a CORS check, which this server never approves.
       if (!isLocal(from) || req.headers['x-gadget'] !== '1' || req.headers.origin) return send(403);

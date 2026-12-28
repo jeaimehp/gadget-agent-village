@@ -133,8 +133,23 @@ That opens the live village in this Mac's browser. After the first time, `http:/
 - The village grows as agents arrive: each session gets a house, and new streets appear when the lots run out. It shrinks again when they leave, and adjusts to the size of the window. If it's bigger than the window, drag or scroll.
 - Click a house or a character to go inside, where you'll also see which computer and folder it's running in. **Who's here** lists everyone, with whoever needs you first. The tab's title tells you when someone is waiting.
 - You can read a waiting permission request here, but you answer it on the Mac or the Pre.
-- It only opens on the Mac that runs the agents. It has its own key, which can't approve anything.
+- It only opens on the Mac that runs the agents, unless you [add your iPhone](#open-it-on-your-iphone). It has its own key, which can't approve anything.
 - To see it with made-up agents, add `?demo` to the address, or `?demo=40` for a crowd.
+
+## Open it on your iPhone
+
+You need [Tailscale](https://tailscale.com) on the Mac and the iPhone, signed in to the same account, with MagicDNS and HTTPS certificates turned on.
+
+```bash
+bash tools/iphone.sh on
+```
+
+That makes a private address only your Tailscale network can reach, and copies the link. Paste it into Safari on the iPhone, then use Share, **Add to Home Screen**.
+
+- Your own iPhones, iPads, Macs and PCs on Tailscale also get in at the plain address, with no key, so you can link to it from a dashboard. Got a new device? Run `on` again. Servers and cloud agents on your account aren't let in this way.
+- The copied link holds the village's viewing key, so don't share it. It can't approve anything.
+- The Mac has to be awake, and Tailscale has to be connected on the iPhone.
+- `bash tools/iphone.sh link` copies the link again. `bash tools/iphone.sh off` closes it.
 
 ## Say OK from the phone
 

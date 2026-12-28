@@ -11,7 +11,7 @@ tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
 node --test test/state.test.js       # 21 tests
 node --test test/village.test.js     # 7 tests, the server-elsewhere setup
 node test/tap.e2e.js                # taps the permission buttons in Chrome
-node --test test/web.test.js         # 4 tests, the browser page's key and data
+node --test test/web.test.js         # 6 tests, the browser page's key and data
 node test/web.e2e.js [FOLDER]        # the browser village at many sizes, with screenshots
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
@@ -45,6 +45,8 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 `web/` is served by the Mac's server at `http://127.0.0.1:8787/`; `tools/web.sh` opens it with its key. The key is made from `approveKey`, but can't approve anything. Files are read on every request, so after editing `web/` just reload; `server/web.js` needs a server restart. `web/town.png` and `web/town.js` come from `tools/make_art.py`. The agent list (`GUEST`) is in both `phone/app.js` and `web/app.js`; a test checks they match. Muse and others who report to the cluster themselves reach the Mac in the cluster's answer to `/push` (`cloud`), so the cluster needs a `server/village.js` that sends it. **The copy running on the cluster also has code for Hermes that isn't in this repo yet (December 27, 2026), so don't overwrite it with this one.**
 
 The village was called Claude Village until December 27, 2026. The repo and web address changed from `claude-palmpre-gadget` to `gadget-agent-village` the same day. The app id, login service, log, hook files and `~/.config/claude-palmpre-gadget` keep their old names on purpose: renaming them would break what's installed.
+
+`tools/iphone.sh on` opens the same page to Je'aime's own devices through Tailscale Serve. It saves `webHost` and `webDevices` (the Tailscale addresses that need no key) in the config and restarts the server. Forwarded requests arrive from 127.0.0.1, so `server/server.js` spots them by their proxy headers and allows only the browser page.
 
 `docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.
 
