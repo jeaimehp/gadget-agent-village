@@ -29,8 +29,8 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 17], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
-  function helperRow(n, w) { return GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 28], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
+  function helperRow(n, w) { var m = w == 'museapp' && /(\d+)$/.exec(n); return m ? GUEST[w][2] + (m[1] - 1) % 12 : GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
   function route(c, x, y) {

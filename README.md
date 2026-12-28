@@ -99,7 +99,7 @@ She can do several things at once. For each background task, she adds a `task`: 
 {"state": "working", "activity": "web", "task": "a1"}
 ```
 
-Each task gets its own character, "Muse 1," "Muse 2" and so on (or whatever `VILLAGE_MUSE_NAME` says), up to 12. The id is never shown. `done` keeps it around for five minutes, and `resting` removes it right away. A task that hasn't reported for 20 minutes "went quiet," and after an hour it leaves. Without a `task`, she's talking about herself.
+Each task gets its own character, "Muse 1," "Muse 2" and so on (or whatever `VILLAGE_MUSE_NAME` says), up to 12. Each number has its own color, scarf and hat, so you can tell them apart (`tools/muse_kids.py` makes them from her drawing). The id is never shown. `done` keeps it around for five minutes, and `resting` removes it right away. A task that hasn't reported for 20 minutes "went quiet," and after an hour it leaves. Without a `task`, she's talking about herself.
 
 My Muse drew her own character. To use yours, replace `tools/art/muse-sprite.png` (11 frames of 20 x 20) and `muse-sign.png` (12 x 12), and run `python3 tools/make_art.py`.
 

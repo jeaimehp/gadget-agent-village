@@ -4,12 +4,13 @@ const $ = id => document.getElementById(id), pic = src => { const i = new Image(
 let ground = null;
 const town = pic('town.png'), people = pic('img/sprites.png'), signs = pic('img/signs.png'), roomArt = pic('img/room.png');
 const KIND = ['gear', 'web', 'python', 'phone', 'robot', 'book', 'chart', 'term', 'app', 'game', 'note', 'muse'];
-const GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 17], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
+const GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 28], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
 const FAR = { museapp: "Meta's cloud", hermes: 'The Kubernetes cluster' };   // agents that report to the cluster themselves
 const DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 const RANK = { ask: 5, error: 4, work: 3, done: 2, quiet: 1, idle: 0, listed: -1 }, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; h = Math.imul(h ^ h >>> 15, 0x2c1b3c6d); h = Math.imul(h ^ h >>> 12, 0x297a2d39); return (h ^ h >>> 15) >>> 0; };
-const helperRow = (n, w) => GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7;
+const nth = n => ((/(\d+)$/.exec(n) || [0, 1])[1] - 1) % 12;   // each of Muse's tasks has its own look, by number
+const helperRow = (n, w) => w === 'museapp' ? GUEST[w][2] + nth(n) : GUEST[w] ? GUEST[w][2] || GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7;
 const rowOf = a => a.k === 'duet' ? 8 : a.k === 'helper' ? helperRow(a.n, a.w) : GUEST[a.w] ? GUEST[a.w][0] : hash(a.id) % 4;
 const ago = s => s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm' : Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm';
 const does = c => c.s === 'ask' ? (c.a === 'permission' ? 'Needs your OK' : 'Has a question') : { error: 'Hit an error', done: 'All done', quiet: 'Went quiet', idle: 'Resting', listed: 'Not live' }[c.s] || (t => t[0].toUpperCase() + t.slice(1))(DOING[c.a] || 'working');

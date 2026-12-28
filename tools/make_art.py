@@ -118,7 +118,7 @@ ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,
     dict(body=(140, 118, 220, 255), duet=True)] + [                  # Claude Duet
     dict(body=c, guest=g, small=sm) for sm in (False, True) for g, c in (('opencode', (136,144,164,255)), ('codex', (226,234,252,255)), ('muse', (72,128,240,255)), ('agy', (236,240,248,255)))]  # visitors, then their helpers
 # New characters: a PNG in tools/art, 220 wide (11 poses of 20x20) and 40 tall (the agent, then its helper). They start at row 20, two rows each.
-STRIPS = ['codex-sprite.png', 'agy-sprite.png', 'cursor-sprite.png', 'hermes-sprite.png']
+STRIPS = ['codex-sprite.png', 'agy-sprite.png', 'cursor-sprite.png', 'hermes-sprite.png', 'muse-kids-1-sprite.png', 'muse-kids-2-sprite.png', 'muse-kids-3-sprite.png', 'muse-kids-4-sprite.png', 'muse-kids-5-sprite.png', 'muse-kids-6-sprite.png']
 def sprites():
     at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS) + 60 + 40 * len(STRIPS)))
     for j, kw in enumerate(ROWS):
