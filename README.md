@@ -345,3 +345,5 @@ I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at 
 - The characters are my fan-art take on Anthropic's Claude Code mascot, and the village is a nod to handheld monster games. This is an unofficial hobby project. It isn't made or endorsed by Anthropic, Palm, HP, Nintendo or anyone else.
 
 Code is under the [MIT license](LICENSE).
+
+<a href="https://buymeacoffee.com/jeaimehp"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="217" height="60"></a>
