@@ -48,7 +48,7 @@ The village was called Claude Village until December 27, 2026. The repo and web 
 
 `docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.
 
-The Story section of `docs/index.html` is Je'aime's article, "Old Phone, New Intelligence". It's written for non-technical readers at about a 12th-grade level. Its pictures are in `docs/images/story/`, made from the originals in `~/palm/article-assets` (not in this repo).
+`docs/story.html` is Je'aime's article, "Old Phone, New Intelligence". It's written for non-technical readers at about a 12th-grade level. Its pictures are in `docs/images/story/`, made from the originals in `~/palm/article-assets` (not in this repo).
 
 The website is plain HTML with one stylesheet, `docs/style.css`. Its village pictures and `share.png` come from `tools/make_site_art.py`, which only reads the finished art, so run it after `make_art.py`. Fonts are Hind and Press Start 2P, both under the Open Font License. Don't use the Pre's own Prelude font: its license doesn't allow it on websites. When a page changes, update `lastmod` in `docs/sitemap.xml`. Crawlers only read `robots.txt` from the top of jeaimehpc.com, which is the `jeaimehp.github.io` repo.
 

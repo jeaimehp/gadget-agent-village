@@ -314,7 +314,7 @@ All the art is drawn by `tools/make_art.py`. No image editor and no borrowed spr
 
 ## How it got made
 
-I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/gadget-agent-village/#story).
+I plugged in the phone, told Claude Code what I wanted, and pointed a webcam at the screen so it could see its own work. It did the coding, the drawing and the writing here. I handled Developer Mode, passwords, taste, and "no wizard caps." The whole story is on [the website](http://jeaimehpc.com/gadget-agent-village/story.html).
 
 ## Credit
 

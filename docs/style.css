@@ -95,9 +95,9 @@ th{font-weight:600}
 .pairs>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:2px 24px}
 .pairs h3{margin:0}.pairs p{margin:0}
 
-/* the article */
-.deck{font-size:1.35rem;line-height:1.45}.by{font-weight:600}
-article>figure{margin:14px 0 22px}
+/* the story */
+.tale p{max-width:43rem}.tale figure{margin:30px 0}.tale section>:last-child{margin-bottom:0}
+.plain:has(.by) p{padding-bottom:0}.plain .by{font-size:1rem;font-weight:600;padding-bottom:36px!important}
 
 /* a road down the page, for things that happen in order */
 .path{list-style:none;padding:0 0 0 100px;margin:1.4em 0;position:relative}
