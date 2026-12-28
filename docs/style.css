@@ -127,7 +127,11 @@ pre:focus-visible{outline-offset:2px}
 li{margin-bottom:.35em}.places li,.who li,.path li,.toc li{margin-bottom:0}.places li{margin-bottom:30px}
 dt{font-weight:600;margin-top:.9em}dd{margin:0}
 .foot{background:var(--ink);color:#fff;padding:34px 0 26px;font-size:1rem}
-.foot a{color:#fff}.foot p{max-width:46rem}.coffee{margin-top:20px}.foot :focus-visible{outline-color:#fff}
+.foot a{color:#fff}.foot p{max-width:46rem}.coffee{margin-top:20px}
+.social{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:16px 0 0 -11px}.social li{margin:0}
+.social a{display:block;padding:11px;touch-action:manipulation}.social svg{display:block;width:22px;height:22px;fill:currentColor}
+@media(hover:hover) and (pointer:fine){.social a:hover{color:var(--soft)}}
+.foot :focus-visible{outline-color:#fff}
 
 @media(min-width:1000px){.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow-y:auto}}
 @media(max-width:1159px){.scene{column-gap:14px}:root{--px:2.5}.camp{margin-left:0;left:24px}}
