@@ -136,6 +136,19 @@ That opens the live village in this Mac's browser. After the first time, `http:/
 - It only opens on the Mac that runs the agents, unless you [add your iPhone](#open-it-on-your-iphone). It has its own key, which can't approve anything.
 - To see it with made-up agents, add `?demo` to the address, or `?demo=40` for a crowd.
 
+## Keep it on your Mac's screen
+
+```bash
+bash tools/widget.sh install
+```
+
+That builds a small window with the live village in it, and puts it in `~/Applications`. You need Xcode or its command line tools (`xcode-select --install`).
+
+- Drag it by its title. Resize it from an edge. It remembers where you left it.
+- The house in the menu bar hides it, keeps it on top or down on the desktop, and opens it at login.
+- It shows what the browser page shows, so it can't approve anything either.
+- `bash tools/widget.sh remove` takes it away.
+
 ## Open it on your iPhone
 
 You need [Tailscale](https://tailscale.com) on the Mac and the iPhone, signed in to the same account, with MagicDNS and HTTPS certificates turned on.
@@ -343,6 +356,7 @@ tools/duet.js "Trip plan" remove
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
 | `test/` | `node --test test/*.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) and `node test/web.e2e.js` (the browser village) |
 | `web/` | The browser village. `server/web.js` serves it |
+| `mac/` | The Mac window. `tools/widget.sh` builds it |
 | `docs/` | The website |
 | `.claude/skills/` | A skill that lets Claude Code add new agents. Open it here and ask |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |

@@ -46,6 +46,8 @@ The `add-village-agent` skill in `.claude/skills/` has the steps and the tools. 
 
 The village was called Claude Village until December 27, 2026. The repo and web address changed from `claude-palmpre-gadget` to `gadget-agent-village` the same day. The app id, login service, log, hook files and `~/.config/claude-palmpre-gadget` keep their old names on purpose: renaming them would break what's installed.
 
+`tools/widget.sh install` builds `mac/main.swift` into `~/Applications/Agent Village.app`, a floating window around `/?widget`. It makes the page's key itself, like `webKey()` in `server/web.js`, so change both together. `VILLAGE_SHOT=/tmp/x.png` before the app's binary saves a picture and quits.
+
 `tools/iphone.sh on` opens the same page to Je'aime's own devices through Tailscale Serve. It saves `webHost` and `webDevices` (the Tailscale addresses that need no key) in the config and restarts the server. Forwarded requests arrive from 127.0.0.1, so `server/server.js` spots them by their proxy headers and allows only the browser page.
 
 `docs/guide.html` explains everything for people who don't write software. Its homelab diagrams, also in the README, come from `tools/make_diagrams.py`.

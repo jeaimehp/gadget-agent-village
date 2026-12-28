@@ -2,6 +2,7 @@
 // Agent Village in a browser. Unlike the phone's fixed map, this one lays out its own streets and grows with whoever is here.
 const $ = id => document.getElementById(id), pic = src => { const i = new Image(); i.onload = () => { ground = null; }; i.src = src; return i; };
 let ground = null;
+if (new URLSearchParams(location.search).has('widget')) document.documentElement.classList.add('widget');   // the Mac window, mac/main.swift
 const town = pic('town.png'), people = pic('img/sprites.png'), signs = pic('img/signs.png'), roomArt = pic('img/room.png');
 const KIND = ['gear', 'web', 'python', 'phone', 'robot', 'book', 'chart', 'term', 'app', 'game', 'note', 'muse'];
 const GUEST = { opencode: [9, 'OpenCode'], codex: [20, 'Codex (ChatGPT)', 21], muse: [11, 'Muse Code'], agy: [22, 'Antigravity', 23], museapp: [17, 'Muse, from the cloud', 28], qwen: [18, 'OpenCode with Qwen', 19], cursor: [24, 'Cursor Agent', 25], hermes: [26, 'Hermes Agent', 27] };
